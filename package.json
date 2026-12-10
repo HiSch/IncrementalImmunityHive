@@ -1,6 +1,6 @@
 {
   "name": "incremental-immunity-hive",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "A text-based incremental browser game: breed antibodies and defend the body against pathogens.",
   "type": "module",

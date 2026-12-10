@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'preact/hooks';
 
-export const SCREENS = ['hive', 'credits'] as const;
+export const SCREENS = ['hive', 'options', 'credits'] as const;
 export type Screen = (typeof SCREENS)[number];
 export const DEFAULT_SCREEN: Screen = 'hive';
 

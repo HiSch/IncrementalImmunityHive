@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "traits.schema.json",
+  "title": "Antibody traits",
+  "description": "Genes every cell carries. Checked by src/core/data.ts at startup and in the unit tests.",
+  "type": "object",
+  "required": ["traits"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "traits": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [{ "$ref": "#/$defs/numeric" }, { "$ref": "#/$defs/profile" }]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Z]{3}$" },
+    "range": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "chance": { "type": "number", "minimum": 0, "maximum": 1 },
+    "numeric": {
+      "type": "object",
+      "required": ["id", "kind", "expression", "visible", "min", "unit", "mutation"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "const": "numeric" },
+        "expression": { "enum": ["mean", "additive", "weakest"] },
+        "visible": { "type": "boolean" },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "unit": { "type": "string" },
+        "mutationCost": {
+          "type": "boolean",
+          "description": "Whether a mutation on this gene costs the child tolerance (default true)."
+        },
+        "mutation": {
+          "type": "object",
+          "properties": {
+            "drift": { "$ref": "#/$defs/factorMutation" },
+            "leap": { "$ref": "#/$defs/factorMutation" },
+            "shift": {
+              "type": "object",
+              "required": ["chance", "add"],
+              "properties": {
+                "chance": { "$ref": "#/$defs/chance" },
+                "add": { "$ref": "#/$defs/range" }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "factorMutation": {
+      "type": "object",
+      "required": ["chance", "factor"],
+      "properties": {
+        "chance": { "$ref": "#/$defs/chance" },
+        "factor": { "$ref": "#/$defs/range" }
+      },
+      "additionalProperties": false
+    },
+    "profile": {
+      "type": "object",
+      "required": ["id", "kind", "expression", "visible", "values", "recessive", "mutation"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "const": "profile" },
+        "expression": { "const": "dominance" },
+        "visible": { "type": "boolean" },
+        "values": { "type": "array", "items": { "type": "string" }, "minItems": 2 },
+        "recessive": { "type": "string" },
+        "mutationCost": { "type": "boolean" },
+        "mutation": {
+          "type": "object",
+          "properties": {
+            "flip": {
+              "type": "object",
+              "required": ["chance"],
+              "properties": { "chance": { "$ref": "#/$defs/chance" } },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
