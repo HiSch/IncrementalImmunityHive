@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -33,7 +33,7 @@ jobs:
         run: npm run build
 
   reuse:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -44,7 +44,7 @@ jobs:
         run: reuse lint
 
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -52,6 +52,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Pinned runner: Playwright installs system packages via apt and only
+      # supports the Ubuntu releases it knows (ubuntu-latest moved to 26.04).
       - run: npx playwright install --with-deps chromium
       - name: End-to-end tests (phone and desktop)
         run: npm run test:e2e
