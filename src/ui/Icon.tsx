@@ -3,8 +3,9 @@
 
 import hive from '../../assets/icons/hive.svg';
 import info from '../../assets/icons/info.svg';
+import options from '../../assets/icons/options.svg';
 
-const ICONS = { hive, info } as const;
+const ICONS = { hive, info, options } as const;
 export type IconName = keyof typeof ICONS;
 
 /**

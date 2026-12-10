@@ -16,6 +16,12 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 HiSch"
 SPDX-License-Identifier = "CC0-1.0"
 
+# Sample save games for migration tests (generated data).
+[[annotations]]
+path = "tests/unit/fixtures/**"
+SPDX-FileCopyrightText = "2026 HiSch"
+SPDX-License-Identifier = "CC0-1.0"
+
 # Configuration and lock files that cannot carry a comment header.
 [[annotations]]
 path = ["package.json", "package-lock.json", "tsconfig.json", ".prettierrc.json"]

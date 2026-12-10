@@ -55,8 +55,35 @@ SOFTWARE.
 
 ## Third-party code snippets and assets
 
-None so far. Every snippet, icon, font or sound taken from elsewhere must be
-listed here with name, author, source URL, license and the file where it is used.
+No code, icon, font or sound has been copied from elsewhere. Every snippet,
+icon, font or sound taken from elsewhere must be listed here with name, author,
+source URL, license and the file where it is used.
+
+## Published algorithms
+
+The following algorithms are implemented in own code (no code copied). They are
+listed for transparency; each use is also marked in the source file.
+
+### xoshiro128\*\* 1.1 (random number generator)
+
+- Authors: David Blackman and Sebastiano Vigna (2018)
+- Source: https://prng.di.unimi.it/ (reference code `xoshiro128starstar.c`)
+- License of the reference code: public domain dedication (CC0-1.0)
+- Used in: `src/core/rng.ts`
+
+### MurmurHash3 32-bit finaliser (seeding)
+
+- Author: Austin Appleby
+- Source: https://github.com/aappleby/smhasher
+- License of the reference code: public domain
+- Used in: `src/core/rng.ts`
+
+### FNV-1a 32-bit hash (save checksum)
+
+- Authors: Glenn Fowler, Landon Curt Noll and Kiem-Phong Vo
+- Source: http://www.isthe.com/chongo/tech/comp/fnv/
+- License: public domain
+- Used in: `src/persistence/checksum.ts`
 
 ## Development tools (not shipped)
 

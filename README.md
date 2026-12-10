@@ -14,8 +14,10 @@ The game is an original work. Only the general gameplay principle (breeding,
 trait inheritance, colony, combat) is inspired by other incremental games; all
 names, texts, values, formulas and graphics are created for this project.
 
-**Status:** version 0.1 (foundation). The app shell, credits and offline support
-are in place; breeding arrives in 0.2.
+**Status:** version 0.2 (breeding prototype). Vela and Thal breed offspring
+with inherited and mutating traits; the player promotes the best into the
+breeding pair and recycles the rest. The game saves itself in the browser and
+can be exported and imported as text. Colony roles arrive in 0.3.
 
 ## Playing
 
@@ -42,16 +44,17 @@ reuse lint           # needs the REUSE tool: pipx install reuse
 
 Project layout:
 
-| Path        | Content                                                |
-| ----------- | ------------------------------------------------------ |
-| `src/core/` | pure, deterministic game logic (from 0.2)              |
-| `src/ui/`   | Preact components, mobile-first                        |
-| `src/app/`  | start-up code, service worker, required links          |
-| `data/`     | game data and texts (`data/i18n/en.json`)              |
-| `assets/`   | own icons                                              |
-| `build/`    | Vite plugins (service worker, release files)           |
-| `scripts/`  | license gate and notice generator                      |
-| `tests/`    | unit (`tests/unit`) and end-to-end (`tests/e2e`) tests |
+| Path               | Content                                                                 |
+| ------------------ | ----------------------------------------------------------------------- |
+| `src/core/`        | pure, deterministic game logic (state, rules, ticks)                    |
+| `src/persistence/` | save slots, export/import, save migrations                              |
+| `src/ui/`          | Preact components, mobile-first                                         |
+| `src/app/`         | start-up code, service worker, required links                           |
+| `data/`            | game data with schemas (`data/schema/`) and texts (`data/i18n/en.json`) |
+| `assets/`          | own icons                                                               |
+| `build/`           | Vite plugins (service worker, release files)                            |
+| `scripts/`         | license gate and notice generator                                       |
+| `tests/`           | unit (`tests/unit`) and end-to-end (`tests/e2e`) tests                  |
 
 All player-facing texts live in `data/i18n/en.json`, not in code. Code,
 comments and documentation are written in English.

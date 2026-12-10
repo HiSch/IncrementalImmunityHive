@@ -1,0 +1,38 @@
+{
+  "$schema": "./schema/breeding.schema.json",
+  "tickRate": 10,
+  "interval": {
+    "trait": "PRO",
+    "baseSeconds": 30,
+    "proReference": 20,
+    "minSeconds": 1
+  },
+  "chamberPlaces": 4,
+  "recycleAminoAcids": 5,
+  "toleranceCost": {
+    "trait": "TOL",
+    "amount": [1, 4]
+  },
+  "save": {
+    "autosaveSeconds": 30,
+    "catchUpCapSeconds": 600
+  },
+  "founders": {
+    "B": {
+      "AFF": [8, 9],
+      "STB": [9, 7],
+      "PRO": [8, 8],
+      "LIF": [35, 40],
+      "TGT": ["generalist", "viral"],
+      "TOL": [82, 78]
+    },
+    "T": {
+      "AFF": [7, 9],
+      "STB": [8, 10],
+      "PRO": [9, 7],
+      "LIF": [30, 45],
+      "TGT": ["generalist", "generalist"],
+      "TOL": [80, 76]
+    }
+  }
+}

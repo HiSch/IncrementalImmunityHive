@@ -1,0 +1,77 @@
+{
+  "$schema": "./schema/traits.schema.json",
+  "traits": [
+    {
+      "id": "AFF",
+      "kind": "numeric",
+      "expression": "mean",
+      "visible": true,
+      "min": 0,
+      "unit": "",
+      "mutation": {
+        "drift": { "chance": 0.06, "factor": [-0.1, 0.15] },
+        "leap": { "chance": 0.005, "factor": [0.25, 0.5] }
+      }
+    },
+    {
+      "id": "STB",
+      "kind": "numeric",
+      "expression": "mean",
+      "visible": true,
+      "min": 0,
+      "unit": "",
+      "mutation": {
+        "drift": { "chance": 0.06, "factor": [-0.1, 0.15] },
+        "leap": { "chance": 0.005, "factor": [0.25, 0.5] }
+      }
+    },
+    {
+      "id": "PRO",
+      "kind": "numeric",
+      "expression": "mean",
+      "visible": true,
+      "min": 0,
+      "unit": "",
+      "mutation": {
+        "drift": { "chance": 0.06, "factor": [-0.1, 0.15] },
+        "leap": { "chance": 0.005, "factor": [0.25, 0.5] }
+      }
+    },
+    {
+      "id": "LIF",
+      "kind": "numeric",
+      "expression": "mean",
+      "visible": true,
+      "min": 1,
+      "unit": "min",
+      "mutation": {
+        "drift": { "chance": 0.06, "factor": [-0.1, 0.15] },
+        "leap": { "chance": 0.005, "factor": [0.25, 0.5] }
+      }
+    },
+    {
+      "id": "TGT",
+      "kind": "profile",
+      "expression": "dominance",
+      "visible": true,
+      "values": ["generalist", "bacterial", "viral", "parasitic"],
+      "recessive": "generalist",
+      "mutation": {
+        "flip": { "chance": 0.02 }
+      }
+    },
+    {
+      "id": "TOL",
+      "kind": "numeric",
+      "expression": "weakest",
+      "visible": false,
+      "min": 0,
+      "max": 100,
+      "unit": "",
+      "mutation": {
+        "shift": { "chance": 0.06, "add": [-6, 3] }
+      },
+      "mutationCost": false
+    }
+  ]
+}
