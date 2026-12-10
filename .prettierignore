@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 HiSch
+# SPDX-License-Identifier: CC0-1.0
+
+dist/
+node_modules/
+LICENSES/
+LICENSE
+package-lock.json
+THIRD_PARTY_NOTICES.md
+data/third-party.json
+test-results/
+playwright-report/

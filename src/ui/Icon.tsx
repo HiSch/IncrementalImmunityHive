@@ -1,0 +1,17 @@
+// SPDX-FileCopyrightText: 2026 HiSch
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import hive from '../../assets/icons/hive.svg';
+import info from '../../assets/icons/info.svg';
+
+const ICONS = { hive, info } as const;
+export type IconName = keyof typeof ICONS;
+
+/**
+ * Small decorative icon, tinted with the current text colour via a CSS mask.
+ * Icons are decorative only: every icon sits next to a text label.
+ */
+export function Icon({ name }: { name: IconName }) {
+  const url = `url("${ICONS[name]}")`;
+  return <span class="icon" aria-hidden="true" style={{ maskImage: url, WebkitMaskImage: url }} />;
+}

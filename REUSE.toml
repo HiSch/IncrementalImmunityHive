@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 HiSch
+# SPDX-License-Identifier: CC0-1.0
+
+version = 1
+
+# Game data, texts, icons and other art: CC BY-SA 4.0.
+[[annotations]]
+path = ["data/**", "assets/**", "public/**"]
+SPDX-FileCopyrightText = "2026 HiSch"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# Generated list of shipped third-party packages (facts about other works).
+[[annotations]]
+path = "data/third-party.json"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 HiSch"
+SPDX-License-Identifier = "CC0-1.0"
+
+# Configuration and lock files that cannot carry a comment header.
+[[annotations]]
+path = ["package.json", "package-lock.json", "tsconfig.json", ".prettierrc.json"]
+SPDX-FileCopyrightText = "2026 HiSch"
+SPDX-License-Identifier = "CC0-1.0"

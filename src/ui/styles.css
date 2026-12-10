@@ -1,0 +1,162 @@
+/*
+ * SPDX-FileCopyrightText: 2026 HiSch
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f4f8f6;
+  --surface: #ffffff;
+  --text: #13231f;
+  --muted: #4d5f5a;
+  --accent: #0f6e5a;
+  --border: #c9d8d3;
+  --bar: #14322d;
+  --bar-text: #e9f7f1;
+  --tab-height: 3.5rem;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1a17;
+    --surface: #13231f;
+    --text: #e6f1ed;
+    --muted: #a3b8b1;
+    --accent: #7fd6b8;
+    --border: #2a4540;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+}
+
+a {
+  color: var(--accent);
+}
+
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bar);
+  color: var(--bar-text);
+  padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 0.75rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.content {
+  flex: 1;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+  padding: 1rem 1rem calc(var(--tab-height) + 1.5rem + env(safe-area-inset-bottom));
+}
+
+.screen h2 {
+  margin-top: 0.25rem;
+  font-size: 1.375rem;
+}
+
+.screen h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.attribution {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.plain {
+  padding-left: 1.25rem;
+}
+
+.plain li + li {
+  margin-top: 0.5rem;
+}
+
+.tabbar {
+  position: fixed;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: center;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tab {
+  flex: 1;
+  max-width: 10rem;
+  min-height: var(--tab-height);
+  min-width: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.8125rem;
+}
+
+.tab[aria-current='page'] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
+.icon {
+  display: inline-block;
+  width: 1.375rem;
+  height: 1.375rem;
+  background-color: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+}

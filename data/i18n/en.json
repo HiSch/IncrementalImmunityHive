@@ -1,0 +1,22 @@
+{
+  "game.title": "Incremental Immunity Hive",
+  "nav.label": "Main navigation",
+  "nav.hive": "Hive",
+  "nav.credits": "Credits",
+  "hive.heading": "Germinal Center Aurin",
+  "hive.intro": "Deep inside Soma, the germinal center lies quiet. No antibodies yet, no breeding pair, no defence. Something is stirring in the bloodstream.",
+  "hive.comingSoon": "Breeding arrives in version 0.2.",
+  "credits.heading": "Credits",
+  "credits.by": "by",
+  "credits.version": "Version {version}",
+  "credits.sourceHeading": "Source code",
+  "credits.sourceText": "This game is free software. You can read, change and share its source code:",
+  "credits.sourceLink": "HiSch/IncrementalImmunityHive on GitHub",
+  "credits.licenseHeading": "Licenses",
+  "credits.licenseCode": "Code:",
+  "credits.licenseCodeTerm": "or later, with an",
+  "credits.licenseTermLink": "additional attribution term",
+  "credits.licenseContent": "Art, texts and story:",
+  "credits.thirdPartyHeading": "Third-party software",
+  "credits.noticesLink": "Full third-party notices and license texts"
+}
