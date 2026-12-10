@@ -21,6 +21,7 @@ test('credits screen shows the attribution and both required links', async ({ pa
     'https://github.com/HiSch/IncrementalImmunityHive',
   );
   await expect(page.getByTestId('third-party')).toContainText('preact');
+  await expect(page.getByTestId('ai-notice')).toContainText('written by AI');
 });
 
 test('license files ship with the build', async ({ request }) => {

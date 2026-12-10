@@ -9,6 +9,8 @@
   "credits.heading": "Credits",
   "credits.by": "by",
   "credits.version": "Version {version}",
+  "credits.aiHeading": "Made with AI",
+  "credits.aiText": "Large parts of this game, including code and texts, were written by AI (Claude by Anthropic), under the direction and review of HiSch.",
   "credits.sourceHeading": "Source code",
   "credits.sourceText": "This game is free software. You can read, change and share its source code:",
   "credits.sourceLink": "HiSch/IncrementalImmunityHive on GitHub",

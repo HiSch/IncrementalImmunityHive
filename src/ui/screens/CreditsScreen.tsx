@@ -31,6 +31,9 @@ export function CreditsScreen() {
       </p>
       <p class="muted">{t('credits.version', { version: __APP_VERSION__ })}</p>
 
+      <h3>{t('credits.aiHeading')}</h3>
+      <p data-testid="ai-notice">{t('credits.aiText')}</p>
+
       <h3>{t('credits.sourceHeading')}</h3>
       <p>
         {t('credits.sourceText')}{' '}
