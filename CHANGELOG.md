@@ -7,6 +7,11 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 Each entry states whether the version contains a save-game migration.
 
+## Unreleased
+
+- Credits screen states that large parts of the game were written by AI.
+- Save-game migration: none.
+
 ## 0.1.0 – Foundation (unreleased)
 
 - App shell: mobile-first layout, tab navigation, installable PWA, offline mode.

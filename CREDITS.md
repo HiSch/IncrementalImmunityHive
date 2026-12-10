@@ -8,6 +8,8 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 **Incremental Immunity Hive by [HiSch](https://github.com/HiSch)**
 
 - Game design, code, texts and art: HiSch
+- Large parts of this game, including code and texts, were written by AI
+  (Claude by Anthropic), under the direction and review of HiSch.
 - Source code: https://github.com/HiSch/IncrementalImmunityHive
 
 This attribution is required by the additional term under AGPLv3 section 7(b)
