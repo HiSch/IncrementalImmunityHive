@@ -15,6 +15,7 @@
   --bar-text: #e9f7f1;
   --good: #1a6b2f;
   --bad: #a3262a;
+  --warn: #8a5a00;
   --tab-height: 3.5rem;
   font-family:
     system-ui,
@@ -39,6 +40,7 @@
     --border: #2a4540;
     --good: #7ad98f;
     --bad: #ff8a80;
+    --warn: #f0c060;
   }
 }
 
@@ -232,16 +234,32 @@ a {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(3.75rem, 1fr));
+  gap: 0.25rem 0.5rem;
   font-variant-numeric: tabular-nums;
 }
 
-.traits abbr {
+.traits li {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.trait-label {
   text-decoration: none;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+.traits .value {
+  font-weight: 600;
+}
+
+.cmp {
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
 .cmp-up {
@@ -250,6 +268,71 @@ a {
 
 .cmp-down {
   color: var(--bad);
+}
+
+.cmp-same {
+  color: var(--muted);
+}
+
+/* Promote advice: a coloured edge and a badge per offspring. */
+.card.offspring {
+  border-left-width: 0.375rem;
+}
+
+.verdict-edge-best,
+.verdict-edge-better {
+  border-left-color: var(--good);
+}
+
+.verdict-edge-best {
+  box-shadow: 0 0 0 1px var(--good);
+}
+
+.verdict-edge-mixed {
+  border-left-color: var(--warn);
+}
+
+.verdict-edge-worse {
+  border-left-color: var(--bad);
+}
+
+.verdict {
+  margin: 0 0 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border: 1px solid currentColor;
+}
+
+.badge.best {
+  background: var(--good);
+  border-color: var(--good);
+  color: var(--surface);
+}
+
+.verdict-better {
+  color: var(--good);
+}
+
+.verdict-mixed {
+  color: var(--warn);
+}
+
+.verdict-worse {
+  color: var(--bad);
+}
+
+.verdict-same {
+  color: var(--muted);
 }
 
 .card-note {
@@ -386,4 +469,92 @@ textarea:focus-visible {
   align-self: center;
   color: var(--muted);
   font-weight: 600;
+}
+
+/* Folding sections: intro help, Archive, assign menu. */
+details > summary {
+  cursor: pointer;
+}
+
+.help {
+  margin: 0 0 0.5rem;
+}
+
+.help > summary {
+  color: var(--accent);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.help p {
+  margin-top: 0;
+}
+
+.section > summary {
+  list-style: none;
+}
+
+.section > summary::-webkit-details-marker {
+  display: none;
+}
+
+.section > summary h3 {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.section > summary h3::before {
+  content: '▸';
+  margin-right: 0.375rem;
+  color: var(--muted);
+}
+
+.section[open] > summary h3::before {
+  content: '▾';
+}
+
+.assign > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.assign > summary::-webkit-details-marker {
+  display: none;
+}
+
+.assign[open] > summary {
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.assign-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.muted-inline {
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.card-head .profile {
+  font-weight: 600;
+}
+
+.offspring .actions {
+  gap: 0.375rem;
+}
+
+.offspring .actions .button {
+  padding: 0.5rem 0.625rem;
+  font-size: 0.9375rem;
+}
+
+.offspring .actions .assign[open] {
+  flex-basis: 100%;
 }
