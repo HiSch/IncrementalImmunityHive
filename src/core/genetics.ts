@@ -6,7 +6,14 @@
  * Pure functions: randomness only comes from the Rng that is passed in.
  */
 
-import type { FounderGenome, GameData, NumericTrait, ProfileTrait, Trait } from './data';
+import type {
+  FounderGenome,
+  GameData,
+  NumericTrait,
+  ProfileTrait,
+  StepMutation,
+  Trait,
+} from './data';
 import type { Rng } from './rng';
 
 export type Allele = number | string;
@@ -98,6 +105,10 @@ interface MutatedAllele {
   readonly mutation: MutationId | null;
 }
 
+function step(n: number, m: StepMutation, rng: Rng): number {
+  return m.factor ? n * (1 + rng.uniform(...m.factor)) : n + rng.uniform(...m.add!);
+}
+
 function mutateAllele(trait: Trait, value: Allele, rng: Rng): MutatedAllele {
   if (trait.kind === 'profile') {
     const flip = trait.mutation.flip;
@@ -111,10 +122,10 @@ function mutateAllele(trait: Trait, value: Allele, rng: Rng): MutatedAllele {
     const roll = rng.float();
     const leapChance = leap?.chance ?? 0;
     if (leap && roll < leapChance) {
-      return { value: clamp(trait, n * (1 + rng.uniform(...leap.factor))), mutation: 'leap' };
+      return { value: clamp(trait, step(n, leap, rng)), mutation: 'leap' };
     }
     if (drift && roll < leapChance + drift.chance) {
-      return { value: clamp(trait, n * (1 + rng.uniform(...drift.factor))), mutation: 'drift' };
+      return { value: clamp(trait, step(n, drift, rng)), mutation: 'drift' };
     }
   }
   if (shift && rng.chance(shift.chance)) {

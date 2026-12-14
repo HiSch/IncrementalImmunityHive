@@ -43,8 +43,8 @@
         "mutation": {
           "type": "object",
           "properties": {
-            "drift": { "$ref": "#/$defs/factorMutation" },
-            "leap": { "$ref": "#/$defs/factorMutation" },
+            "drift": { "$ref": "#/$defs/stepMutation" },
+            "leap": { "$ref": "#/$defs/stepMutation" },
             "shift": {
               "type": "object",
               "required": ["chance", "add"],
@@ -60,12 +60,15 @@
       },
       "additionalProperties": false
     },
-    "factorMutation": {
+    "stepMutation": {
       "type": "object",
-      "required": ["chance", "factor"],
+      "description": "Relative change (factor: value × (1 + U)) or absolute change (add: value + U).",
+      "required": ["chance"],
+      "oneOf": [{ "required": ["factor"] }, { "required": ["add"] }],
       "properties": {
         "chance": { "$ref": "#/$defs/chance" },
-        "factor": { "$ref": "#/$defs/range" }
+        "factor": { "$ref": "#/$defs/range" },
+        "add": { "$ref": "#/$defs/range" }
       },
       "additionalProperties": false
     },

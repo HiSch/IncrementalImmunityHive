@@ -353,3 +353,37 @@ textarea:focus-visible {
   border-radius: 0.375rem;
   padding: 0.5rem;
 }
+
+.resources {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.away {
+  margin-bottom: 1rem;
+}
+
+.away-heading {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.away ul {
+  margin: 0.375rem 0;
+}
+
+.members {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.member-line {
+  margin: 0.25rem 0 0;
+}
+
+.tag {
+  align-self: center;
+  color: var(--muted);
+  font-weight: 600;
+}

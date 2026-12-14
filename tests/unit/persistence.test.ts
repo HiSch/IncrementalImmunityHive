@@ -10,6 +10,7 @@ import { deserialize, exportSave, importSave, serialize } from '../../src/persis
 import { migrate, SaveError } from '../../src/persistence/migrate';
 import { LocalStorageStore, MemoryStore, SaveManager } from '../../src/persistence/storage';
 import sampleV1 from './fixtures/save-v1.json';
+import sampleV2 from './fixtures/save-v2.json';
 import { DATA } from './helpers';
 
 function playedState() {
@@ -73,6 +74,28 @@ describe('migration', () => {
     // The loaded game keeps running.
     const next = advance(state, 10, DATA);
     expect(next.tick).toBe(state.tick + 10);
+  });
+
+  it('adds the colony, cytokines and the Archive to a version 1 save', () => {
+    const state = migrate(structuredClone(sampleV1));
+    const fresh = createGame(1, DATA);
+    expect(state.resources).toEqual({ aminoAcids: sampleV1.resources.aminoAcids, cytokines: 0 });
+    expect(state.colony).toEqual(fresh.colony);
+    expect(state.archive).toEqual({ blueprints: [] });
+    expect(state.stats).toEqual({ ...sampleV1.stats, assigned: 0, retired: 0 });
+    // Everything from version 1 is kept.
+    expect(state.breeding).toEqual(sampleV1.breeding);
+    expect(state.rngState).toEqual(sampleV1.rngState);
+  });
+
+  it('loads the stored version 2 sample save with a working colony', () => {
+    const state = migrate(structuredClone(sampleV2));
+    expect(state.colony.members.length).toBeGreaterThan(0);
+    expect(state.archive.blueprints).toHaveLength(3);
+    const next = advance(state, 600, DATA);
+    expect(next.resources.aminoAcids + next.resources.cytokines).not.toBe(
+      state.resources.aminoAcids + state.resources.cytokines,
+    );
   });
 
   it('rejects damaged saves', () => {

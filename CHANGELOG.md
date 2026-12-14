@@ -7,6 +7,31 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 Each entry states whether the version contains a save-game migration.
 
+## 0.3.0 – Colony and economy (unreleased)
+
+- Colony roles: producers make amino acids (Proliferation), suppliers turn
+  5 AA into 1 cytokine (Stability), defenders wait for the battles of 0.4.
+  Offspring are assigned from the Selection Chamber; colony cells can be
+  released for amino acids.
+- Chambers of Aurin with exponential costs (`base × factor^level`): Selection
+  Chamber, Nutrient Ducts, Signal Lab and Follicle Barracks (up to 12
+  defenders). Values live in the new `data/colony.json` (with schema).
+- Ageing: assigned cells retire when their lifespan (LIF minutes) runs out,
+  offline included. The breeding pair does not age.
+- Mnemos's Archive keeps the last three replaced parents as blueprints; a kept
+  blueprint is never pushed out. Recalling them follows with Remission.
+- Offline progress: the first 10 minutes away are simulated tick by tick, the
+  rest up to 24 hours is projected in 60-second steps, then a report shows
+  births, retirements and resource changes. A long-throttled background tab is
+  settled the same way.
+- New Colony tab; cytokines in the header.
+- Balancing simulation (`npm run sim`) with scripted players, and a pacing test.
+  Drift and leap of AFF, STB, PRO and LIF now add a fixed amount instead of a
+  percentage, so growth through selection is steady instead of exponential:
+  an attentive player's pair reaches AFF 30 after about 2 hours (was 40–125).
+- Save-game migration: yes, version 1 → 2 (adds cytokines, the colony, the
+  Archive and two counters; existing games keep everything).
+
 ## 0.2.0 – Breeding prototype (unreleased)
 
 - Deterministic game core: fixed 10 ticks per second, commands, own seeded

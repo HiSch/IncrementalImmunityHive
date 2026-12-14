@@ -1,0 +1,53 @@
+{
+  "$schema": "./schema/colony.schema.json",
+  "producer": {
+    "trait": "PRO",
+    "resource": "aminoAcids",
+    "baseRate": 0.2,
+    "reference": 20
+  },
+  "supplier": {
+    "trait": "STB",
+    "input": { "resource": "aminoAcids", "amount": 5 },
+    "output": { "resource": "cytokines", "amount": 1 },
+    "baseSeconds": 10,
+    "reference": 20
+  },
+  "lifespan": {
+    "trait": "LIF",
+    "secondsPerUnit": 60
+  },
+  "releaseAminoAcids": 5,
+  "archiveSlots": 3,
+  "buildings": [
+    {
+      "id": "selectionChamber",
+      "slot": "chamber",
+      "start": 4,
+      "cost": { "aminoAcids": 50 },
+      "factor": 1.6
+    },
+    {
+      "id": "nutrientDucts",
+      "slot": "producer",
+      "start": 2,
+      "cost": { "aminoAcids": 20 },
+      "factor": 1.35
+    },
+    {
+      "id": "signalLab",
+      "slot": "supplier",
+      "start": 0,
+      "cost": { "aminoAcids": 60 },
+      "factor": 1.4
+    },
+    {
+      "id": "follicleBarracks",
+      "slot": "defender",
+      "start": 3,
+      "max": 12,
+      "cost": { "aminoAcids": 40, "cytokines": 5 },
+      "factor": 1.5
+    }
+  ]
+}

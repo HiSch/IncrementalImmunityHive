@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { breedingSeconds, breedingTicks, traitsOf } from '../../src/core/breeding';
+import { breedingSeconds, breedingTicks, chamberCapacity, traitsOf } from '../../src/core/breeding';
 import { applyCommand } from '../../src/core/commands';
 import { createGame } from '../../src/core/state';
 import { advance } from '../../src/core/tick';
@@ -33,8 +33,8 @@ describe('breeding', () => {
     let state = createGame(2, DATA);
     const ticks = breedingTicks(state, DATA);
     state = advance(state, ticks * 10, DATA);
-    expect(state.breeding.chamber).toHaveLength(DATA.breeding.chamberPlaces);
-    expect(state.stats.born).toBe(DATA.breeding.chamberPlaces);
+    expect(state.breeding.chamber).toHaveLength(chamberCapacity(state, DATA));
+    expect(state.stats.born).toBe(chamberCapacity(state, DATA));
     const result = applyCommand(
       state,
       { type: 'recycle', cellId: state.breeding.chamber[0]!.id },
@@ -42,8 +42,8 @@ describe('breeding', () => {
     );
     expect(result.ok).toBe(true);
     state = advance(result.state, 1, DATA);
-    expect(state.breeding.chamber).toHaveLength(DATA.breeding.chamberPlaces);
-    expect(state.stats.born).toBe(DATA.breeding.chamberPlaces + 1);
+    expect(state.breeding.chamber).toHaveLength(chamberCapacity(state, DATA));
+    expect(state.stats.born).toBe(chamberCapacity(state, DATA) + 1);
   });
 
   it('promotes an offspring into the parent place of its lineage', () => {

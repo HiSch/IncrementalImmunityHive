@@ -26,3 +26,10 @@ export function compareShown(a: number, b: number): -1 | 0 | 1 {
   const y = Number(formatValue(b));
   return x > y ? 1 : x < y ? -1 : 0;
 }
+
+/** A change with its sign, such as "+12" or "−3.5" (true minus sign for screen readers). */
+export function formatSigned(value: number): string {
+  const shown = formatValue(Math.abs(value));
+  if (shown === '0') return '0';
+  return `${value > 0 ? '+' : '\u2212'}${shown}`;
+}

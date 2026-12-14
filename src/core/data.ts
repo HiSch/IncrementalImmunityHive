@@ -9,10 +9,13 @@
 
 export type Range = readonly [number, number];
 
-export interface FactorMutation {
-  readonly chance: number;
-  readonly factor: Range;
-}
+/**
+ * Drift or leap of a numeric allele: either relative (`factor`: value × (1 + U))
+ * or absolute (`add`: value + U). Exactly one of the two is set.
+ */
+export type StepMutation =
+  | { readonly chance: number; readonly factor: Range; readonly add?: undefined }
+  | { readonly chance: number; readonly add: Range; readonly factor?: undefined };
 
 export interface NumericTrait {
   readonly id: string;
@@ -24,8 +27,8 @@ export interface NumericTrait {
   readonly unit: string;
   readonly mutationCost?: boolean;
   readonly mutation: {
-    readonly drift?: FactorMutation;
-    readonly leap?: FactorMutation;
+    readonly drift?: StepMutation;
+    readonly leap?: StepMutation;
     readonly shift?: { readonly chance: number; readonly add: Range };
   };
 }
@@ -53,16 +56,64 @@ export interface BreedingData {
     readonly proReference: number;
     readonly minSeconds: number;
   };
-  readonly chamberPlaces: number;
   readonly recycleAminoAcids: number;
   readonly toleranceCost: { readonly trait: string; readonly amount: Range };
-  readonly save: { readonly autosaveSeconds: number; readonly catchUpCapSeconds: number };
+  readonly save: {
+    readonly autosaveSeconds: number;
+    /** Time away that is simulated tick by tick. */
+    readonly exactSeconds: number;
+    /** Longest time away that counts. */
+    readonly offlineCapSeconds: number;
+    /** Step size of the projection beyond `exactSeconds`. */
+    readonly projectionStepSeconds: number;
+  };
   readonly founders: { readonly B: FounderGenome; readonly T: FounderGenome };
+}
+
+export const RESOURCES = ['aminoAcids', 'cytokines'] as const;
+export type ResourceId = (typeof RESOURCES)[number];
+export type Amounts = Readonly<Partial<Record<ResourceId, number>>>;
+
+/** Slot kinds that buildings extend: the Selection Chamber and the three colony roles. */
+export const SLOT_KINDS = ['chamber', 'producer', 'supplier', 'defender'] as const;
+export type SlotKind = (typeof SLOT_KINDS)[number];
+
+export interface BuildingData {
+  readonly id: string;
+  readonly slot: SlotKind;
+  /** Slots before the first upgrade. */
+  readonly start: number;
+  /** Most slots the building can reach; none when absent. */
+  readonly max?: number;
+  /** Cost of the first upgrade; the next level costs cost × factor^level. */
+  readonly cost: Amounts;
+  readonly factor: number;
+}
+
+export interface ColonyData {
+  readonly producer: {
+    readonly trait: string;
+    readonly resource: ResourceId;
+    readonly baseRate: number;
+    readonly reference: number;
+  };
+  readonly supplier: {
+    readonly trait: string;
+    readonly input: { readonly resource: ResourceId; readonly amount: number };
+    readonly output: { readonly resource: ResourceId; readonly amount: number };
+    readonly baseSeconds: number;
+    readonly reference: number;
+  };
+  readonly lifespan: { readonly trait: string; readonly secondsPerUnit: number };
+  readonly releaseAminoAcids: number;
+  readonly archiveSlots: number;
+  readonly buildings: readonly BuildingData[];
 }
 
 export interface GameData {
   readonly traits: readonly Trait[];
   readonly breeding: BreedingData;
+  readonly colony: ColonyData;
 }
 
 export class DataError extends Error {}
@@ -82,6 +133,18 @@ function obj(value: Json, path: string): Record<string, Json> {
 function num(value: Json, path: string): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) fail(path, 'number expected');
   return value;
+}
+
+function nonNegative(value: Json, path: string): number {
+  const n = num(value, path);
+  if (n < 0) fail(path, 'must not be negative');
+  return n;
+}
+
+function positiveNum(value: Json, path: string): number {
+  const n = num(value, path);
+  if (n <= 0) fail(path, 'must be above 0');
+  return n;
 }
 
 function chance(value: Json, path: string): number {
@@ -104,10 +167,15 @@ function onlyKeys(o: Record<string, Json>, allowed: readonly string[], path: str
   }
 }
 
-function factorMutation(value: Json, path: string): FactorMutation {
+function stepMutation(value: Json, path: string): StepMutation {
   const o = obj(value, path);
-  onlyKeys(o, ['chance', 'factor'], path);
-  return { chance: chance(o.chance, `${path}.chance`), factor: range(o.factor, `${path}.factor`) };
+  onlyKeys(o, ['chance', 'factor', 'add'], path);
+  const c = chance(o.chance, `${path}.chance`);
+  if ((o.factor === undefined) === (o.add === undefined))
+    fail(path, 'exactly one of factor and add expected');
+  return o.factor !== undefined
+    ? { chance: c, factor: range(o.factor, `${path}.factor`) }
+    : { chance: c, add: range(o.add, `${path}.add`) };
 }
 
 function trait(value: Json, path: string): Trait {
@@ -145,10 +213,10 @@ function trait(value: Json, path: string): Trait {
       mutation: {
         ...(mutation.drift === undefined
           ? {}
-          : { drift: factorMutation(mutation.drift, `${path}.mutation.drift`) }),
+          : { drift: stepMutation(mutation.drift, `${path}.mutation.drift`) }),
         ...(mutation.leap === undefined
           ? {}
-          : { leap: factorMutation(mutation.leap, `${path}.mutation.leap`) }),
+          : { leap: stepMutation(mutation.leap, `${path}.mutation.leap`) }),
         ...(shift === undefined
           ? {}
           : {
@@ -244,16 +312,7 @@ export function parseBreeding(value: Json, traits: readonly Trait[]): BreedingDa
   const o = obj(value, p);
   onlyKeys(
     o,
-    [
-      '$schema',
-      'tickRate',
-      'interval',
-      'chamberPlaces',
-      'recycleAminoAcids',
-      'toleranceCost',
-      'save',
-      'founders',
-    ],
+    ['$schema', 'tickRate', 'interval', 'recycleAminoAcids', 'toleranceCost', 'save', 'founders'],
     p,
   );
   const positive = (v: Json, path: string) => {
@@ -277,9 +336,13 @@ export function parseBreeding(value: Json, traits: readonly Trait[]): BreedingDa
   if (!costTrait || costTrait.kind !== 'numeric')
     fail(`${p}.toleranceCost.trait`, 'numeric trait id expected');
   const save = obj(o.save, `${p}.save`);
-  onlyKeys(save, ['autosaveSeconds', 'catchUpCapSeconds'], `${p}.save`);
-  const catchUp = num(save.catchUpCapSeconds, `${p}.save.catchUpCapSeconds`);
-  if (catchUp < 0) fail(`${p}.save.catchUpCapSeconds`, 'must not be negative');
+  onlyKeys(
+    save,
+    ['autosaveSeconds', 'exactSeconds', 'offlineCapSeconds', 'projectionStepSeconds'],
+    `${p}.save`,
+  );
+  const exact = nonNegative(save.exactSeconds, `${p}.save.exactSeconds`);
+  const offlineCap = nonNegative(save.offlineCapSeconds, `${p}.save.offlineCapSeconds`);
   const founders = obj(o.founders, `${p}.founders`);
   onlyKeys(founders, ['B', 'T'], `${p}.founders`);
   const recycle = num(o.recycleAminoAcids, `${p}.recycleAminoAcids`);
@@ -292,7 +355,6 @@ export function parseBreeding(value: Json, traits: readonly Trait[]): BreedingDa
       proReference: positive(interval.proReference, `${p}.interval.proReference`),
       minSeconds: positive(interval.minSeconds, `${p}.interval.minSeconds`),
     },
-    chamberPlaces: integer(o.chamberPlaces, `${p}.chamberPlaces`),
     recycleAminoAcids: recycle,
     toleranceCost: {
       trait: cost.trait as string,
@@ -300,7 +362,12 @@ export function parseBreeding(value: Json, traits: readonly Trait[]): BreedingDa
     },
     save: {
       autosaveSeconds: positive(save.autosaveSeconds, `${p}.save.autosaveSeconds`),
-      catchUpCapSeconds: catchUp,
+      exactSeconds: exact,
+      offlineCapSeconds: offlineCap,
+      projectionStepSeconds: positive(
+        save.projectionStepSeconds,
+        `${p}.save.projectionStepSeconds`,
+      ),
     },
     founders: {
       B: founderGenome(founders.B, `${p}.founders.B`, traits),
@@ -309,7 +376,123 @@ export function parseBreeding(value: Json, traits: readonly Trait[]): BreedingDa
   };
 }
 
-export function parseGameData(traitsJson: Json, breedingJson: Json): GameData {
+function numericTraitId(value: Json, path: string, traits: readonly Trait[]): string {
+  const found = traits.find((t) => t.id === value);
+  if (!found || found.kind !== 'numeric') fail(path, 'numeric trait id expected');
+  return found.id;
+}
+
+function resourceId(value: Json, path: string): ResourceId {
+  if (!(RESOURCES as readonly Json[]).includes(value))
+    fail(path, `one of ${RESOURCES.join(', ')} expected`);
+  return value as ResourceId;
+}
+
+function amount(value: Json, path: string) {
+  const o = obj(value, path);
+  onlyKeys(o, ['resource', 'amount'], path);
+  return {
+    resource: resourceId(o.resource, `${path}.resource`),
+    amount: positiveNum(o.amount, `${path}.amount`),
+  };
+}
+
+function wholeNonNegative(value: Json, path: string): number {
+  const n = nonNegative(value, path);
+  if (!Number.isInteger(n)) fail(path, 'whole number expected');
+  return n;
+}
+
+function building(value: Json, path: string): BuildingData {
+  const o = obj(value, path);
+  onlyKeys(o, ['id', 'slot', 'start', 'max', 'cost', 'factor'], path);
+  if (typeof o.id !== 'string' || !/^[a-z][A-Za-z]*$/.test(o.id))
+    fail(`${path}.id`, 'camelCase id expected');
+  if (!(SLOT_KINDS as readonly Json[]).includes(o.slot))
+    fail(`${path}.slot`, `one of ${SLOT_KINDS.join(', ')} expected`);
+  const costs = obj(o.cost, `${path}.cost`);
+  const cost: Partial<Record<ResourceId, number>> = {};
+  for (const [key, v] of Object.entries(costs)) {
+    cost[resourceId(key, `${path}.cost.${key}`)] = nonNegative(v, `${path}.cost.${key}`);
+  }
+  if (Object.keys(cost).length === 0) fail(`${path}.cost`, 'at least one resource expected');
+  const factor = num(o.factor, `${path}.factor`);
+  if (factor < 1) fail(`${path}.factor`, 'must be at least 1');
+  const start = wholeNonNegative(o.start, `${path}.start`);
+  const result: BuildingData = {
+    id: o.id,
+    slot: o.slot as SlotKind,
+    start,
+    ...(o.max === undefined ? {} : { max: wholeNonNegative(o.max, `${path}.max`) }),
+    cost,
+    factor,
+  };
+  if (result.max !== undefined && result.max < start) fail(`${path}.max`, 'below start');
+  return result;
+}
+
+export function parseColony(value: Json, traits: readonly Trait[]): ColonyData {
+  const p = 'colony.json';
+  const o = obj(value, p);
+  onlyKeys(
+    o,
+    [
+      '$schema',
+      'producer',
+      'supplier',
+      'lifespan',
+      'releaseAminoAcids',
+      'archiveSlots',
+      'buildings',
+    ],
+    p,
+  );
+  const producer = obj(o.producer, `${p}.producer`);
+  onlyKeys(producer, ['trait', 'resource', 'baseRate', 'reference'], `${p}.producer`);
+  const supplier = obj(o.supplier, `${p}.supplier`);
+  onlyKeys(supplier, ['trait', 'input', 'output', 'baseSeconds', 'reference'], `${p}.supplier`);
+  const lifespan = obj(o.lifespan, `${p}.lifespan`);
+  onlyKeys(lifespan, ['trait', 'secondsPerUnit'], `${p}.lifespan`);
+  if (!Array.isArray(o.buildings) || o.buildings.length === 0)
+    fail(`${p}.buildings`, 'non-empty list expected');
+  const buildings = o.buildings.map((b, i) => building(b, `${p}.buildings[${i}]`));
+  for (const kind of SLOT_KINDS) {
+    const count = buildings.filter((b) => b.slot === kind).length;
+    if (count !== 1) fail(`${p}.buildings`, `exactly one building for ${kind} slots expected`);
+  }
+  if (new Set(buildings.map((b) => b.id)).size !== buildings.length)
+    fail(`${p}.buildings`, 'duplicate building id');
+  const chamber = buildings.find((b) => b.slot === 'chamber')!;
+  if (chamber.start < 1) fail(`${p}.buildings`, 'the Selection Chamber needs at least one place');
+  return {
+    producer: {
+      trait: numericTraitId(producer.trait, `${p}.producer.trait`, traits),
+      resource: resourceId(producer.resource, `${p}.producer.resource`),
+      baseRate: nonNegative(producer.baseRate, `${p}.producer.baseRate`),
+      reference: positiveNum(producer.reference, `${p}.producer.reference`),
+    },
+    supplier: {
+      trait: numericTraitId(supplier.trait, `${p}.supplier.trait`, traits),
+      input: amount(supplier.input, `${p}.supplier.input`),
+      output: amount(supplier.output, `${p}.supplier.output`),
+      baseSeconds: positiveNum(supplier.baseSeconds, `${p}.supplier.baseSeconds`),
+      reference: positiveNum(supplier.reference, `${p}.supplier.reference`),
+    },
+    lifespan: {
+      trait: numericTraitId(lifespan.trait, `${p}.lifespan.trait`, traits),
+      secondsPerUnit: positiveNum(lifespan.secondsPerUnit, `${p}.lifespan.secondsPerUnit`),
+    },
+    releaseAminoAcids: nonNegative(o.releaseAminoAcids, `${p}.releaseAminoAcids`),
+    archiveSlots: wholeNonNegative(o.archiveSlots, `${p}.archiveSlots`),
+    buildings,
+  };
+}
+
+export function parseGameData(traitsJson: Json, breedingJson: Json, colonyJson: Json): GameData {
   const traits = parseTraits(traitsJson);
-  return { traits, breeding: parseBreeding(breedingJson, traits) };
+  return {
+    traits,
+    breeding: parseBreeding(breedingJson, traits),
+    colony: parseColony(colonyJson, traits),
+  };
 }

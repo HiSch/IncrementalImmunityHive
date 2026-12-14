@@ -14,10 +14,13 @@ The game is an original work. Only the general gameplay principle (breeding,
 trait inheritance, colony, combat) is inspired by other incremental games; all
 names, texts, values, formulas and graphics are created for this project.
 
-**Status:** version 0.2 (breeding prototype). Vela and Thal breed offspring
+**Status:** version 0.3 (colony and economy). Vela and Thal breed offspring
 with inherited and mutating traits; the player promotes the best into the
-breeding pair and recycles the rest. The game saves itself in the browser and
-can be exported and imported as text. Colony roles arrive in 0.3.
+breeding pair, assigns others to colony roles (producers, suppliers,
+defenders) and recycles the rest. Colony cells age and retire, chambers add
+slots, replaced parents are kept as blueprints, and the game keeps running
+while it is closed (up to 24 hours, with a report). The game saves itself in
+the browser and can be exported and imported as text. Battles arrive in 0.4.
 
 ## Playing
 
@@ -38,6 +41,7 @@ npm run lint         # ESLint + Prettier check
 npm test             # unit tests (Vitest)
 npx playwright install chromium
 npm run test:e2e     # end-to-end tests on a phone and a desktop viewport
+npm run sim          # balancing simulation (SIM_HOURS, SIM_SEEDS)
 npm run licenses:check
 reuse lint           # needs the REUSE tool: pipx install reuse
 ```
@@ -54,6 +58,7 @@ Project layout:
 | `assets/`          | own icons                                                               |
 | `build/`           | Vite plugins (service worker, release files)                            |
 | `scripts/`         | license gate and notice generator                                       |
+| `sim/`             | balancing simulation with scripted players                              |
 | `tests/`           | unit (`tests/unit`) and end-to-end (`tests/e2e`) tests                  |
 
 All player-facing texts live in `data/i18n/en.json`, not in code. Code,

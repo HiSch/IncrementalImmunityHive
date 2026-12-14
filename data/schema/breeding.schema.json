@@ -4,15 +4,7 @@
   "title": "Breeding constants and founders",
   "description": "Checked by src/core/data.ts at startup and in the unit tests.",
   "type": "object",
-  "required": [
-    "tickRate",
-    "interval",
-    "chamberPlaces",
-    "recycleAminoAcids",
-    "toleranceCost",
-    "save",
-    "founders"
-  ],
+  "required": ["tickRate", "interval", "recycleAminoAcids", "toleranceCost", "save", "founders"],
   "properties": {
     "$schema": { "type": "string" },
     "tickRate": { "type": "integer", "minimum": 1 },
@@ -30,7 +22,6 @@
       },
       "additionalProperties": false
     },
-    "chamberPlaces": { "type": "integer", "minimum": 1 },
     "recycleAminoAcids": { "type": "number", "minimum": 0 },
     "toleranceCost": {
       "type": "object",
@@ -48,10 +39,24 @@
     },
     "save": {
       "type": "object",
-      "required": ["autosaveSeconds", "catchUpCapSeconds"],
+      "required": ["autosaveSeconds", "exactSeconds", "offlineCapSeconds", "projectionStepSeconds"],
       "properties": {
         "autosaveSeconds": { "type": "number", "exclusiveMinimum": 0 },
-        "catchUpCapSeconds": { "type": "number", "minimum": 0 }
+        "exactSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Time away that is simulated tick by tick."
+        },
+        "offlineCapSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Longest time away that counts; the rest is lost."
+        },
+        "projectionStepSeconds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Step size of the projection beyond exactSeconds."
+        }
       },
       "additionalProperties": false
     },

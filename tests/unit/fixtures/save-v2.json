@@ -1,0 +1,800 @@
+{
+  "version": 2,
+  "tick": 6000,
+  "lastSeen": 1765720000000,
+  "seed": 20261214,
+  "rngState": [3795375196, 3521419076, 1022504594, 3359234420],
+  "resources": {
+    "aminoAcids": 81.3868984587658,
+    "cytokines": 35
+  },
+  "breeding": {
+    "pair": {
+      "B": {
+        "id": "B-0029",
+        "lineage": "B",
+        "generation": 6,
+        "parents": ["B-0027", "T-0017"],
+        "genome": {
+          "AFF": {
+            "alleles": [9.551784396450966, 9.551784396450966],
+            "mutations": []
+          },
+          "STB": {
+            "alleles": [7, 9.322693066764622],
+            "mutations": []
+          },
+          "PRO": {
+            "alleles": [8, 8],
+            "mutations": []
+          },
+          "LIF": {
+            "alleles": [47.57312337402254, 40],
+            "mutations": []
+          },
+          "TGT": {
+            "alleles": ["generalist", "generalist"],
+            "mutations": []
+          },
+          "TOL": {
+            "alleles": [73.30778030771762, 73.30778030771762],
+            "mutations": []
+          }
+        },
+        "fixed": {},
+        "mutationCount": 0,
+        "bornTick": 5737
+      },
+      "T": {
+        "id": "T-0017",
+        "lineage": "T",
+        "generation": 4,
+        "parents": ["B-0010", "T-0006"],
+        "genome": {
+          "AFF": {
+            "alleles": [9, 9.551784396450966],
+            "mutations": ["drift"]
+          },
+          "STB": {
+            "alleles": [7, 9.322693066764622],
+            "mutations": ["drift"]
+          },
+          "PRO": {
+            "alleles": [8.553615941945463, 8],
+            "mutations": ["drift"]
+          },
+          "LIF": {
+            "alleles": [47.57312337402254, 40],
+            "mutations": []
+          },
+          "TGT": {
+            "alleles": ["generalist", "generalist"],
+            "mutations": []
+          },
+          "TOL": {
+            "alleles": [73.30778030771762, 75.93112936639227],
+            "mutations": ["cost", "cost", "cost"]
+          }
+        },
+        "fixed": {},
+        "mutationCount": 3,
+        "bornTick": 3181
+      }
+    },
+    "progress": 49,
+    "chamber": [],
+    "nextSerial": 31
+  },
+  "colony": {
+    "members": [
+      {
+        "cell": {
+          "id": "T-0004",
+          "lineage": "T",
+          "generation": 2,
+          "parents": ["B-0001", "T-0003"],
+          "genome": {
+            "AFF": {
+              "alleles": [9, 8],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [7, 8.701194069441406],
+              "mutations": ["drift"]
+            },
+            "PRO": {
+              "alleles": [8.069260444771498, 8],
+              "mutations": ["drift"]
+            },
+            "LIF": {
+              "alleles": [35, 45],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["viral", "viral"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [78, 71.61615970986895],
+              "mutations": ["cost", "cost"]
+            }
+          },
+          "fixed": {},
+          "mutationCount": 2,
+          "bornTick": 425
+        },
+        "role": "producer",
+        "assignedTick": 450,
+        "retiresTick": 24450,
+        "work": 0
+      },
+      {
+        "cell": {
+          "id": "T-0005",
+          "lineage": "T",
+          "generation": 2,
+          "parents": ["B-0001", "T-0003"],
+          "genome": {
+            "AFF": {
+              "alleles": [8, 8],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [7, 8.508762846980243],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [8, 8],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [35, 40],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["viral", "generalist"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [74.38375719543546, 76],
+              "mutations": ["shift"]
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 637
+        },
+        "role": "producer",
+        "assignedTick": 650,
+        "retiresTick": 23150,
+        "work": 0
+      },
+      {
+        "cell": {
+          "id": "T-0007",
+          "lineage": "T",
+          "generation": 3,
+          "parents": ["B-0001", "T-0006"],
+          "genome": {
+            "AFF": {
+              "alleles": [8, 9],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [9, 9],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [8, 8],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [35, 47.57312337402254],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["viral", "viral"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [78, 69.8067405114416],
+              "mutations": ["shift"]
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 1061
+        },
+        "role": "producer",
+        "assignedTick": 1100,
+        "retiresTick": 25872,
+        "work": 0
+      },
+      {
+        "cell": {
+          "id": "B-0008",
+          "lineage": "B",
+          "generation": 3,
+          "parents": ["B-0001", "T-0006"],
+          "genome": {
+            "AFF": {
+              "alleles": [8, 9],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [9, 8.508762846980243],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [8, 9],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [35, 47.57312337402254],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["generalist", "viral"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [82, 78],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 1273
+        },
+        "role": "defender",
+        "assignedTick": 1300,
+        "retiresTick": 26072,
+        "work": 0
+      },
+      {
+        "cell": {
+          "id": "T-0009",
+          "lineage": "T",
+          "generation": 3,
+          "parents": ["B-0001", "T-0006"],
+          "genome": {
+            "AFF": {
+              "alleles": [9, 9],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [9, 9],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [8, 9],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [40, 47.57312337402254],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["viral", "viral"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [82, 71.68947997596115],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 1485
+        },
+        "role": "producer",
+        "assignedTick": 1500,
+        "retiresTick": 27772,
+        "work": 0
+      },
+      {
+        "cell": {
+          "id": "T-0011",
+          "lineage": "T",
+          "generation": 4,
+          "parents": ["B-0010", "T-0006"],
+          "genome": {
+            "AFF": {
+              "alleles": [9, 9],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [9, 9],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [8, 9],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [49.25448291609064, 40],
+              "mutations": ["leap"]
+            },
+            "TGT": {
+              "alleles": ["viral", "viral"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [75.50359872472472, 78],
+              "mutations": ["cost"]
+            }
+          },
+          "fixed": {},
+          "mutationCount": 1,
+          "bornTick": 1909
+        },
+        "role": "producer",
+        "assignedTick": 1950,
+        "retiresTick": 28726,
+        "work": 0
+      },
+      {
+        "cell": {
+          "id": "B-0012",
+          "lineage": "B",
+          "generation": 4,
+          "parents": ["B-0010", "T-0006"],
+          "genome": {
+            "AFF": {
+              "alleles": [9, 9],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [7, 9],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [8, 8],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [47.57312337402254, 40],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["viral", "viral"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [78, 71.68947997596115],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 2121
+        },
+        "role": "defender",
+        "assignedTick": 2150,
+        "retiresTick": 28422,
+        "work": 0
+      },
+      {
+        "cell": {
+          "id": "T-0013",
+          "lineage": "T",
+          "generation": 4,
+          "parents": ["B-0010", "T-0006"],
+          "genome": {
+            "AFF": {
+              "alleles": [9, 9],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [9, 9],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [8, 9],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [47.57312337402254, 40],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["viral", "generalist"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [78, 78],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 2333
+        },
+        "role": "defender",
+        "assignedTick": 2350,
+        "retiresTick": 28622,
+        "work": 0
+      },
+      {
+        "cell": {
+          "id": "B-0014",
+          "lineage": "B",
+          "generation": 4,
+          "parents": ["B-0010", "T-0006"],
+          "genome": {
+            "AFF": {
+              "alleles": [9, 9],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [9, 8.508762846980243],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [8, 8],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [40, 47.57312337402254],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["generalist", "generalist"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [78, 79.72994343121536],
+              "mutations": ["shift"]
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 2545
+        },
+        "role": "producer",
+        "assignedTick": 2550,
+        "retiresTick": 28822,
+        "work": 0
+      },
+      {
+        "cell": {
+          "id": "T-0016",
+          "lineage": "T",
+          "generation": 4,
+          "parents": ["B-0010", "T-0006"],
+          "genome": {
+            "AFF": {
+              "alleles": [9, 9],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [9, 8.508762846980243],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [8, 8],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [40, 47.57312337402254],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["generalist", "viral"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [78, 78],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 2969
+        },
+        "role": "supplier",
+        "assignedTick": 3000,
+        "retiresTick": 29272,
+        "work": 60
+      },
+      {
+        "cell": {
+          "id": "B-0018",
+          "lineage": "B",
+          "generation": 5,
+          "parents": ["B-0010", "T-0017"],
+          "genome": {
+            "AFF": {
+              "alleles": [9, 9],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [7, 7],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [8, 8.553615941945463],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [47.57312337402254, 48.038865574402735],
+              "mutations": ["drift"]
+            },
+            "TGT": {
+              "alleles": ["generalist", "generalist"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [78, 72.95263483538292],
+              "mutations": ["cost"]
+            }
+          },
+          "fixed": {},
+          "mutationCount": 1,
+          "bornTick": 3394
+        },
+        "role": "producer",
+        "assignedTick": 3400,
+        "retiresTick": 32084,
+        "work": 0
+      },
+      {
+        "cell": {
+          "id": "T-0020",
+          "lineage": "T",
+          "generation": 5,
+          "parents": ["B-0010", "T-0017"],
+          "genome": {
+            "AFF": {
+              "alleles": [9, 9.551784396450966],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [9, 7],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [8, 8.553615941945463],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [47.57312337402254, 40],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["viral", "generalist"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [78, 75.93112936639227],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 3820
+        },
+        "role": "defender",
+        "assignedTick": 3850,
+        "retiresTick": 30122,
+        "work": 0
+      },
+      {
+        "cell": {
+          "id": "T-0022",
+          "lineage": "T",
+          "generation": 5,
+          "parents": ["B-0010", "T-0017"],
+          "genome": {
+            "AFF": {
+              "alleles": [9, 9.551784396450966],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [7, 6.353284287080169],
+              "mutations": ["drift"]
+            },
+            "PRO": {
+              "alleles": [8, 8.553615941945463],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [47.57312337402254, 40],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["viral", "generalist"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [78, 70.55172586091794],
+              "mutations": ["cost"]
+            }
+          },
+          "fixed": {},
+          "mutationCount": 1,
+          "bornTick": 4246
+        },
+        "role": "defender",
+        "assignedTick": 4250,
+        "retiresTick": 30522,
+        "work": 0
+      },
+      {
+        "cell": {
+          "id": "B-0028",
+          "lineage": "B",
+          "generation": 6,
+          "parents": ["B-0027", "T-0017"],
+          "genome": {
+            "AFF": {
+              "alleles": [9, 9],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [7.036092460900545, 9.322693066764622],
+              "mutations": ["drift"]
+            },
+            "PRO": {
+              "alleles": [8, 8.553615941945463],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [47.57312337402254, 40],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["generalist", "generalist"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [70.88524623471312, 73.30778030771762],
+              "mutations": ["cost"]
+            }
+          },
+          "fixed": {},
+          "mutationCount": 1,
+          "bornTick": 5524
+        },
+        "role": "supplier",
+        "assignedTick": 5550,
+        "retiresTick": 31822,
+        "work": 24
+      }
+    ],
+    "buildings": {
+      "selectionChamber": 2,
+      "nutrientDucts": 5,
+      "signalLab": 2,
+      "follicleBarracks": 2
+    }
+  },
+  "archive": {
+    "blueprints": [
+      {
+        "cell": {
+          "id": "B-0027",
+          "lineage": "B",
+          "generation": 5,
+          "parents": ["B-0010", "T-0017"],
+          "genome": {
+            "AFF": {
+              "alleles": [9, 9.551784396450966],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [7, 7],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [8, 8],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [47.57312337402254, 47.57312337402254],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["generalist", "generalist"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [78, 73.30778030771762],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 5311
+        },
+        "pinned": false,
+        "archivedTick": 5750
+      },
+      {
+        "cell": {
+          "id": "B-0010",
+          "lineage": "B",
+          "generation": 3,
+          "parents": ["B-0001", "T-0006"],
+          "genome": {
+            "AFF": {
+              "alleles": [9, 9],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [7, 9],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [8, 8],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [40, 47.57312337402254],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["generalist", "viral"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [78, 78],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 1697
+        },
+        "pinned": false,
+        "archivedTick": 5350
+      },
+      {
+        "cell": {
+          "id": "T-0006",
+          "lineage": "T",
+          "generation": 2,
+          "parents": ["B-0001", "T-0003"],
+          "genome": {
+            "AFF": {
+              "alleles": [9, 9],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [9, 8.508762846980243],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [8, 9],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [40, 47.57312337402254],
+              "mutations": ["drift"]
+            },
+            "TGT": {
+              "alleles": ["generalist", "viral"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [78, 71.68947997596115],
+              "mutations": ["cost"]
+            }
+          },
+          "fixed": {},
+          "mutationCount": 1,
+          "bornTick": 849
+        },
+        "pinned": false,
+        "archivedTick": 3200
+      }
+    ]
+  },
+  "stats": {
+    "born": 28,
+    "promoted": 6,
+    "recycled": 8,
+    "assigned": 14,
+    "retired": 0
+  }
+}

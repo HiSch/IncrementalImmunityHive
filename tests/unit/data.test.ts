@@ -27,30 +27,30 @@ describe('game data', () => {
   it('rejects unknown properties', () => {
     const raw = rawData();
     raw.traits.traits[0]!.colour = 'red';
-    expect(() => parseGameData(raw.traits, raw.breeding)).toThrow(DataError);
+    expect(() => parseGameData(raw.traits, raw.breeding, raw.colony)).toThrow(DataError);
   });
 
   it('rejects a chance above 1', () => {
     const raw = rawData();
     (raw.traits.traits[0]!.mutation as { drift: { chance: number } }).drift.chance = 1.5;
-    expect(() => parseGameData(raw.traits, raw.breeding)).toThrow(/chance/);
+    expect(() => parseGameData(raw.traits, raw.breeding, raw.colony)).toThrow(/chance/);
   });
 
   it('rejects a founder without an allele for every trait', () => {
     const raw = rawData();
     delete (raw.breeding.founders as { B: Record<string, unknown> }).B.AFF;
-    expect(() => parseGameData(raw.traits, raw.breeding)).toThrow(/founders\.B\.AFF/);
+    expect(() => parseGameData(raw.traits, raw.breeding, raw.colony)).toThrow(/founders\.B\.AFF/);
   });
 
   it('rejects an unknown founder profile', () => {
     const raw = rawData();
     (raw.breeding.founders as { T: Record<string, unknown> }).T.TGT = ['generalist', 'fungal'];
-    expect(() => parseGameData(raw.traits, raw.breeding)).toThrow(/fungal/);
+    expect(() => parseGameData(raw.traits, raw.breeding, raw.colony)).toThrow(/fungal/);
   });
 
   it('rejects duplicate trait ids', () => {
     const raw = rawData();
     raw.traits.traits.push(structuredClone(raw.traits.traits[0]!));
-    expect(() => parseGameData(raw.traits, raw.breeding)).toThrow(/duplicate/);
+    expect(() => parseGameData(raw.traits, raw.breeding, raw.colony)).toThrow(/duplicate/);
   });
 });

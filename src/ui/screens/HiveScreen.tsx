@@ -7,7 +7,8 @@ import {
   chamberCapacity,
   isChamberFull,
 } from '../../core/breeding';
-import { LINEAGES } from '../../core/state';
+import { freeSlots } from '../../core/colony';
+import { LINEAGES, ROLES } from '../../core/state';
 import { CellCard } from '../CellCard';
 import { formatDuration } from '../format';
 import { t } from '../i18n';
@@ -36,15 +37,6 @@ export function HiveScreen() {
     <section class="screen" aria-labelledby="hive-heading">
       <h2 id="hive-heading">{t('hive.heading')}</h2>
       <p>{t('hive.intro')}</p>
-
-      {game.away && (
-        <p class="notice" role="status">
-          {t('hive.away', { duration: formatDuration(game.away.seconds), born: game.away.born })}{' '}
-          <button type="button" class="button small" onClick={() => game.dismissAway()}>
-            {t('hive.awayDismiss')}
-          </button>
-        </p>
-      )}
 
       <h3>{t('hive.pairHeading')}</h3>
       <div class="cards">
@@ -76,12 +68,15 @@ export function HiveScreen() {
       </div>
 
       <h3 id="chamber-heading">
-        {t('hive.chamberHeading', { count: chamber.length, capacity: chamberCapacity(data) })}
+        {t('hive.chamberHeading', {
+          count: chamber.length,
+          capacity: chamberCapacity(state, data),
+        })}
       </h3>
       {chamber.length === 0 ? (
         <p class="muted">{t('hive.chamberEmpty')}</p>
       ) : (
-        <div class="cards" aria-labelledby="chamber-heading">
+        <div class="cards" aria-labelledby="chamber-heading" data-testid="chamber">
           {chamber.map((cell) => {
             const name = slotName(cell.lineage);
             return (
@@ -99,6 +94,22 @@ export function HiveScreen() {
                   >
                     {t('hive.promote', { name })}
                   </button>
+                  {ROLES.map((role) => {
+                    const free = freeSlots(state, data, role);
+                    const roleName = t(`role.${role}.name`);
+                    return (
+                      <button
+                        key={role}
+                        type="button"
+                        class="button"
+                        disabled={free <= 0}
+                        aria-label={t('hive.assignLabel', { id: cell.id, role: roleName, free })}
+                        onClick={() => game.dispatch({ type: 'assign', cellId: cell.id, role })}
+                      >
+                        {t('hive.assign', { role: roleName, free })}
+                      </button>
+                    );
+                  })}
                   <button
                     type="button"
                     class="button"
@@ -112,10 +123,49 @@ export function HiveScreen() {
           })}
         </div>
       )}
-      <p class="muted small">{t('hive.assignLater')}</p>
+      <ArchiveSection />
       <p class="muted small" data-testid="stats">
         {t('hive.stats', { ...state.stats })}
       </p>
     </section>
+  );
+}
+
+/** Mnemos's Archive: blueprints of replaced parents. */
+function ArchiveSection() {
+  const game = useGame();
+  const { data, state } = game;
+  const { blueprints } = state.archive;
+  return (
+    <>
+      <h3 id="archive-heading">{t('archive.heading')}</h3>
+      <p class="muted small">{t('archive.intro', { slots: data.colony.archiveSlots })}</p>
+      {blueprints.length === 0 ? (
+        <p class="muted">{t('archive.empty')}</p>
+      ) : (
+        <div class="cards" aria-labelledby="archive-heading" data-testid="archive">
+          {blueprints.map((b) => (
+            <CellCard key={b.cell.id} cell={b.cell} data={data}>
+              <div class="actions">
+                {b.pinned && <span class="tag">{t('archive.kept')}</span>}
+                <button
+                  type="button"
+                  class="button small"
+                  aria-label={t(b.pinned ? 'archive.unkeepLabel' : 'archive.keepLabel', {
+                    id: b.cell.id,
+                  })}
+                  aria-pressed={b.pinned}
+                  onClick={() =>
+                    game.dispatch({ type: 'pinBlueprint', cellId: b.cell.id, pinned: !b.pinned })
+                  }
+                >
+                  {t(b.pinned ? 'archive.unkeep' : 'archive.keep')}
+                </button>
+              </div>
+            </CellCard>
+          ))}
+        </div>
+      )}
+    </>
   );
 }

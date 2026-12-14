@@ -1,6 +1,6 @@
 {
   "name": "incremental-immunity-hive",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "A text-based incremental browser game: breed antibodies and defend the body against pathogens.",
   "type": "module",
@@ -23,6 +23,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "sim": "vitest run --config sim/vitest.config.ts --reporter=verbose",
     "licenses:check": "node scripts/third-party-notices.mjs --check",
     "licenses:generate": "node scripts/third-party-notices.mjs --write",
     "reuse": "reuse lint"
