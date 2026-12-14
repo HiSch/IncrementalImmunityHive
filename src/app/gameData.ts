@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import breeding from '../../data/breeding.json';
+import colony from '../../data/colony.json';
 import traits from '../../data/traits.json';
 import { parseGameData, type GameData } from '../core/data';
 
 /** The game's data files, validated once at startup. */
-export const GAME_DATA: GameData = parseGameData(traits, breeding);
+export const GAME_DATA: GameData = parseGameData(traits, breeding, colony);

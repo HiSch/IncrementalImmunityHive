@@ -8,15 +8,18 @@
 
 import { applyCommand, type Command, type CommandResult } from '../core/commands';
 import type { GameData } from '../core/data';
+import { settleAway, type AwayReport } from '../core/offline';
 import { createGame, type GameState } from '../core/state';
 import { advance } from '../core/tick';
 import { exportSave, importSave } from '../persistence/codec';
 import { openBrowserStore, SaveManager } from '../persistence/storage';
 
-export interface AwayReport {
-  readonly seconds: number;
-  readonly born: number;
-}
+export type { AwayReport };
+
+/** A gap in the running loop longer than this (e.g. a throttled background tab) is settled as time away. */
+const AWAY_THRESHOLD_SECONDS = 60;
+/** Shorter absences are settled without a report. */
+const REPORT_MIN_SECONDS = 10;
 
 type Listener = () => void;
 
@@ -60,8 +63,8 @@ export class GameController {
     return 1000 / this.data.breeding.tickRate;
   }
 
-  private maxCatchUpTicks() {
-    return Math.floor(this.data.breeding.save.catchUpCapSeconds * this.data.breeding.tickRate);
+  private ticksFor(seconds: number) {
+    return Math.floor(seconds * this.data.breeding.tickRate);
   }
 
   /** Loads the newest save (or starts a new game), settles the time away and starts the loop. */
@@ -92,30 +95,31 @@ export class GameController {
     this.notify();
   }
 
-  /** Simulates time that passed while the game was closed, up to the catch-up cap. */
+  /**
+   * Settles time that passed while the game was closed or its tab was asleep:
+   * exact at first, then projected, up to the offline cap.
+   */
   private catchUp(elapsedMs: number) {
-    const ticks = Math.min(
-      Math.max(0, Math.floor(elapsedMs / this.msPerTick)),
-      this.maxCatchUpTicks(),
-    );
+    const ticks = Math.max(0, Math.floor(elapsedMs / this.msPerTick));
     if (ticks <= 0) return;
-    const bornBefore = this.current.stats.born;
-    this.current = advance(this.current, ticks, this.data);
-    const born = this.current.stats.born - bornBefore;
-    if (ticks >= 10 * this.data.breeding.tickRate) {
-      this.away = { seconds: Math.round(ticks / this.data.breeding.tickRate), born };
-    }
+    const { state, report } = settleAway(this.current, ticks, this.data);
+    this.current = state;
+    if (report.seconds >= REPORT_MIN_SECONDS) this.away = report;
   }
 
   private frame() {
     const now = performance.now();
     this.carry += now - this.lastFrame;
     this.lastFrame = now;
-    const ticks = Math.min(Math.floor(this.carry / this.msPerTick), this.maxCatchUpTicks());
+    const ticks = Math.floor(this.carry / this.msPerTick);
     if (ticks <= 0) return;
-    this.carry = Math.max(0, this.carry - ticks * this.msPerTick);
-    if (this.carry > this.msPerTick) this.carry = 0;
-    this.current = advance(this.current, ticks, this.data);
+    this.carry -= ticks * this.msPerTick;
+    if (ticks > this.ticksFor(AWAY_THRESHOLD_SECONDS)) {
+      this.catchUp(ticks * this.msPerTick);
+      void this.save();
+    } else {
+      this.current = advance(this.current, ticks, this.data);
+    }
     this.notify();
   }
 
@@ -124,7 +128,7 @@ export class GameController {
     if (result.ok) {
       this.current = result.state;
       this.notify();
-      if (command.type === 'promote') void this.save();
+      if (command.type === 'promote' || command.type === 'upgrade') void this.save();
     }
     return result;
   }

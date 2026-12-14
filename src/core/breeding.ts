@@ -25,12 +25,14 @@ export function breedingTicks(state: GameState, data: GameData): number {
   return Math.max(1, Math.round(breedingSeconds(state, data) * data.breeding.tickRate));
 }
 
-export function chamberCapacity(data: GameData): number {
-  return data.breeding.chamberPlaces;
+/** Places in the Selection Chamber: the chamber building's start value plus its level. */
+export function chamberCapacity(state: GameState, data: GameData): number {
+  const chamber = data.colony.buildings.find((b) => b.slot === 'chamber')!;
+  return chamber.start + (state.colony.buildings[chamber.id] ?? 0);
 }
 
 export function isChamberFull(state: GameState, data: GameData): boolean {
-  return state.breeding.chamber.length >= chamberCapacity(data);
+  return state.breeding.chamber.length >= chamberCapacity(state, data);
 }
 
 function birth(state: GameState, data: GameData, rng: Rng): Antibody {
@@ -49,26 +51,35 @@ function birth(state: GameState, data: GameData, rng: Rng): Antibody {
   };
 }
 
-/** Advances breeding by one tick. A full chamber pauses breeding until a place is free. */
-export function breedingSystem(state: GameState, data: GameData, rng: Rng): GameState {
+/**
+ * Advances breeding by `dt` ticks; a large step can hold several births.
+ * A full chamber pauses breeding with the next offspring ready, until a place is free.
+ */
+export function breedingSystem(state: GameState, data: GameData, rng: Rng, dt: number): GameState {
   const needed = breedingTicks(state, data);
-  const progress = state.breeding.progress + 1;
+  // Progress never carries more than one waiting offspring into a step.
+  let progress = Math.min(state.breeding.progress, needed - 1) + dt;
   if (progress < needed) {
     return { ...state, breeding: { ...state.breeding, progress } };
   }
-  if (isChamberFull(state, data)) {
-    if (state.breeding.progress === needed) return state;
-    return { ...state, breeding: { ...state.breeding, progress: needed } };
+  let next = state;
+  while (progress >= needed) {
+    if (isChamberFull(next, data)) {
+      progress = needed;
+      break;
+    }
+    const child = birth(next, data, rng);
+    progress -= needed;
+    next = {
+      ...next,
+      breeding: {
+        ...next.breeding,
+        chamber: [...next.breeding.chamber, child],
+        nextSerial: next.breeding.nextSerial + 1,
+      },
+      stats: { ...next.stats, born: next.stats.born + 1 },
+    };
   }
-  const child = birth(state, data, rng);
-  return {
-    ...state,
-    breeding: {
-      ...state.breeding,
-      progress: 0,
-      chamber: [...state.breeding.chamber, child],
-      nextSerial: state.breeding.nextSerial + 1,
-    },
-    stats: { ...state.stats, born: state.stats.born + 1 },
-  };
+  if (next === state && state.breeding.progress === progress) return state;
+  return { ...next, breeding: { ...next.breeding, progress } };
 }

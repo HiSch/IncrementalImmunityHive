@@ -30,6 +30,7 @@ function play(seed: number, seconds: number, data: GameData) {
     // Promote at most one cell per lineage per round, so the decision stays sensible.
     const used = new Set<string>();
     for (const command of commands) {
+      if (!('cellId' in command)) continue;
       const cell = state.breeding.chamber.find((c) => c.id === command.cellId);
       if (!cell) continue;
       const final: Command =

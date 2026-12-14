@@ -11,8 +11,27 @@ import { STATE_VERSION, type GameState } from '../core/state';
 
 type Migration = (save: Record<string, unknown>) => Record<string, unknown>;
 
-/** MIGRATIONS[n] upgrades a version-n save. Version 1 is the first format (v0.2.0). */
-export const MIGRATIONS: Readonly<Record<number, Migration>> = {};
+/**
+ * MIGRATIONS[n] upgrades a version-n save. Migrations are frozen history: they
+ * spell out the values of their time instead of reading the current data files.
+ */
+export const MIGRATIONS: Readonly<Record<number, Migration>> = {
+  /** v0.2 → v0.3: cytokines, the colony with its chambers, the Archive and two counters. */
+  1: (save) => {
+    const resources = isRecord(save.resources) ? save.resources : {};
+    const stats = isRecord(save.stats) ? save.stats : {};
+    return {
+      ...save,
+      resources: { ...resources, cytokines: 0 },
+      colony: {
+        members: [],
+        buildings: { selectionChamber: 0, nutrientDucts: 0, signalLab: 0, follicleBarracks: 0 },
+      },
+      archive: { blueprints: [] },
+      stats: { ...stats, assigned: 0, retired: 0 },
+    };
+  },
+};
 
 export type SaveErrorCode = 'notASave' | 'damaged' | 'checksum' | 'newerVersion';
 
@@ -46,7 +65,12 @@ function assertState(
     isRecord(breeding.pair) &&
     isRecord(breeding.pair.B) &&
     isRecord(breeding.pair.T) &&
-    Array.isArray(breeding.chamber);
+    Array.isArray(breeding.chamber) &&
+    isRecord(save.colony) &&
+    Array.isArray(save.colony.members) &&
+    isRecord(save.colony.buildings) &&
+    isRecord(save.archive) &&
+    Array.isArray(save.archive.blueprints);
   if (!ok) throw new SaveError('damaged');
 }
 

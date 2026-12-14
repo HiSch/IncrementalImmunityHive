@@ -7,7 +7,6 @@
     "proReference": 20,
     "minSeconds": 1
   },
-  "chamberPlaces": 4,
   "recycleAminoAcids": 5,
   "toleranceCost": {
     "trait": "TOL",
@@ -15,7 +14,9 @@
   },
   "save": {
     "autosaveSeconds": 30,
-    "catchUpCapSeconds": 600
+    "exactSeconds": 600,
+    "offlineCapSeconds": 86400,
+    "projectionStepSeconds": 60
   },
   "founders": {
     "B": {

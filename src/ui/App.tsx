@@ -1,9 +1,12 @@
 // SPDX-FileCopyrightText: 2026 HiSch
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { RESOURCES } from '../core/data';
+import { AwayReport } from './AwayReport';
 import { t } from './i18n';
 import { Icon, type IconName } from './Icon';
 import { hrefFor, type Screen, useScreen } from './router';
+import { ColonyScreen } from './screens/ColonyScreen';
 import { CreditsScreen } from './screens/CreditsScreen';
 import { HiveScreen } from './screens/HiveScreen';
 import { OptionsScreen } from './screens/OptionsScreen';
@@ -12,6 +15,7 @@ import { formatValue } from './format';
 
 const NAV: ReadonlyArray<{ screen: Screen; icon: IconName }> = [
   { screen: 'hive', icon: 'hive' },
+  { screen: 'colony', icon: 'colony' },
   { screen: 'options', icon: 'options' },
   { screen: 'credits', icon: 'info' },
 ];
@@ -20,8 +24,14 @@ function Resources() {
   const game = useGame();
   return (
     <p class="resources" data-testid="resources">
-      <abbr title={t('resource.aminoAcids.name')}>{t('resource.aminoAcids.short')}</abbr>{' '}
-      <span data-testid="amino-acids">{formatValue(game.state.resources.aminoAcids)}</span>
+      {RESOURCES.map((r) => (
+        <span key={r} class="resource">
+          <abbr title={t(`resource.${r}.name`)}>{t(`resource.${r}.short`)}</abbr>{' '}
+          <span data-testid={r === 'aminoAcids' ? 'amino-acids' : r}>
+            {formatValue(game.state.resources[r])}
+          </span>
+        </span>
+      ))}
     </p>
   );
 }
@@ -35,7 +45,9 @@ export function App() {
         <Resources />
       </header>
       <main class="content" id="main">
+        <AwayReport />
         {screen === 'hive' && <HiveScreen />}
+        {screen === 'colony' && <ColonyScreen />}
         {screen === 'options' && <OptionsScreen />}
         {screen === 'credits' && <CreditsScreen />}
       </main>

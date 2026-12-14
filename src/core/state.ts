@@ -6,12 +6,12 @@
  * saved as a whole. Derived values such as expressed traits are not stored.
  */
 
-import type { GameData } from './data';
+import type { GameData, ResourceId } from './data';
 import { genomeFromFounder, type Genome } from './genetics';
 import { seedState, type RngState } from './rng';
 
 /** Save format version. Raise it and add a migration in src/persistence/migrate.ts. */
-export const STATE_VERSION = 1;
+export const STATE_VERSION = 2;
 
 export type Lineage = 'B' | 'T';
 export const LINEAGES: readonly Lineage[] = ['B', 'T'];
@@ -40,11 +40,47 @@ export interface BreedingState {
   readonly nextSerial: number;
 }
 
+export type Role = 'producer' | 'supplier' | 'defender';
+export const ROLES: readonly Role[] = ['producer', 'supplier', 'defender'];
+
+/** A cell working in the colony. Only assigned cells age. */
+export interface Member {
+  readonly cell: Antibody;
+  readonly role: Role;
+  readonly assignedTick: number;
+  /** Tick at which the cell retires (end of its lifespan). */
+  readonly retiresTick: number;
+  /** Supplier: ticks of work towards the next conversion; unused by other roles. */
+  readonly work: number;
+}
+
+export interface ColonyState {
+  readonly members: readonly Member[];
+  /** Upgrade level per building id (data/colony.json). */
+  readonly buildings: Readonly<Record<string, number>>;
+}
+
+/** A replaced parent kept in Mnemos's Archive; pinned blueprints are never pushed out. */
+export interface Blueprint {
+  readonly cell: Antibody;
+  readonly pinned: boolean;
+  readonly archivedTick: number;
+}
+
+export interface ArchiveState {
+  /** Newest first. */
+  readonly blueprints: readonly Blueprint[];
+}
+
 export interface Stats {
   readonly born: number;
   readonly promoted: number;
   readonly recycled: number;
+  readonly assigned: number;
+  readonly retired: number;
 }
+
+export type Resources = Readonly<Record<ResourceId, number>>;
 
 export interface GameState {
   readonly version: number;
@@ -53,8 +89,10 @@ export interface GameState {
   readonly lastSeen: number;
   readonly seed: number;
   readonly rngState: RngState;
-  readonly resources: { readonly aminoAcids: number };
+  readonly resources: Resources;
   readonly breeding: BreedingState;
+  readonly colony: ColonyState;
+  readonly archive: ArchiveState;
   readonly stats: Stats;
 }
 
@@ -82,7 +120,7 @@ export function createGame(seed: number, data: GameData, now = 0): GameState {
     lastSeen: now,
     seed: seed >>> 0,
     rngState: seedState(seed),
-    resources: { aminoAcids: 0 },
+    resources: { aminoAcids: 0, cytokines: 0 },
     breeding: {
       pair: {
         B: founder('B', 1, genomeFromFounder(data.breeding.founders.B)),
@@ -92,6 +130,11 @@ export function createGame(seed: number, data: GameData, now = 0): GameState {
       chamber: [],
       nextSerial: 3,
     },
-    stats: { born: 0, promoted: 0, recycled: 0 },
+    colony: {
+      members: [],
+      buildings: Object.fromEntries(data.colony.buildings.map((b) => [b.id, 0])),
+    },
+    archive: { blueprints: [] },
+    stats: { born: 0, promoted: 0, recycled: 0, assigned: 0, retired: 0 },
   };
 }
