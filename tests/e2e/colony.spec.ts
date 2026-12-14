@@ -17,10 +17,9 @@ test.beforeEach(async ({ page }) => {
 async function assignProducers(page: Page, count: number) {
   await page.clock.runFor(ONE_OFFSPRING_MS * count);
   for (let i = 0; i < count; i++) {
-    await chamber(page)
-      .first()
-      .getByRole('button', { name: /as Producer/ })
-      .click();
+    const cell = chamber(page).first();
+    await cell.getByText('Assign').click();
+    await cell.getByRole('button', { name: /as Producer/ }).click();
   }
 }
 
@@ -58,6 +57,7 @@ test('archives the replaced parent as a blueprint', async ({ page }) => {
   const id = await child.getAttribute('data-cell-id');
   const parent = id!.startsWith('B') ? 'B-0001' : 'T-0002';
   await child.getByRole('button', { name: /^Promote/ }).click();
+  await page.getByRole('heading', { name: "Mnemos's Archive (1/3)" }).click();
   const archive = page.getByTestId('archive');
   await expect(archive.locator(`[data-cell-id="${parent}"]`)).toBeVisible();
   await archive.getByRole('button', { name: `Keep blueprint ${parent}` }).click();

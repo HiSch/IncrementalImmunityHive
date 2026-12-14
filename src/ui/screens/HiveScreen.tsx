@@ -2,15 +2,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
+  traitsOf,
   breedingSeconds,
   breedingTicks,
   chamberCapacity,
   isChamberFull,
 } from '../../core/breeding';
+import type { GameController } from '../../app/game';
 import { freeSlots } from '../../core/colony';
-import { LINEAGES, ROLES } from '../../core/state';
+import type { GameData } from '../../core/data';
+import { LINEAGES, ROLES, type Antibody, type Role } from '../../core/state';
 import { CellCard } from '../CellCard';
-import { formatDuration } from '../format';
+import { bestPicks, compareCells, formatScore, type Comparison } from '../compare';
+import { formatDuration, formatValue } from '../format';
 import { t } from '../i18n';
 import { useGame } from '../useGame';
 
@@ -31,12 +35,18 @@ export function HiveScreen() {
   const needed = breedingTicks(state, data);
   const full = isChamberFull(state, data);
   const remaining = (needed - progress) / data.breeding.tickRate;
-  const slotName = (lineage: 'B' | 'T') => t(`hive.slot.${lineage}`);
+  const comparisons = new Map(
+    chamber.map((cell) => [cell.id, { cell, cmp: compareCells(cell, pair[cell.lineage], data) }]),
+  );
+  const best = bestPicks(comparisons);
 
   return (
     <section class="screen" aria-labelledby="hive-heading">
       <h2 id="hive-heading">{t('hive.heading')}</h2>
-      <p>{t('hive.intro')}</p>
+      <details class="help">
+        <summary>{t('hive.howTo')}</summary>
+        <p>{t('hive.intro')}</p>
+      </details>
 
       <h3>{t('hive.pairHeading')}</h3>
       <div class="cards">
@@ -56,7 +66,7 @@ export function HiveScreen() {
         >
           <span style={{ width: `${Math.min(100, (progress / needed) * 100)}%` }} />
         </div>
-        <p class={full ? 'warning' : 'muted'}>
+        <p class={full ? 'warning' : 'muted small'}>
           {full ? t('hive.paused') : t('hive.nextIn', { time: formatDuration(remaining) })}
           {!full && (
             <>
@@ -76,54 +86,22 @@ export function HiveScreen() {
       {chamber.length === 0 ? (
         <p class="muted">{t('hive.chamberEmpty')}</p>
       ) : (
-        <div class="cards" aria-labelledby="chamber-heading" data-testid="chamber">
-          {chamber.map((cell) => {
-            const name = slotName(cell.lineage);
-            return (
-              <CellCard
+        <>
+          <p class="muted small">{t('hive.legend')}</p>
+          <div class="cards" aria-labelledby="chamber-heading" data-testid="chamber">
+            {chamber.map((cell) => (
+              <OffspringCard
                 key={cell.id}
+                game={game}
                 cell={cell}
-                data={data}
-                compareWith={{ cell: pair[cell.lineage], name }}
-              >
-                <div class="actions">
-                  <button
-                    type="button"
-                    class="button primary"
-                    onClick={() => game.dispatch({ type: 'promote', cellId: cell.id })}
-                  >
-                    {t('hive.promote', { name })}
-                  </button>
-                  {ROLES.map((role) => {
-                    const free = freeSlots(state, data, role);
-                    const roleName = t(`role.${role}.name`);
-                    return (
-                      <button
-                        key={role}
-                        type="button"
-                        class="button"
-                        disabled={free <= 0}
-                        aria-label={t('hive.assignLabel', { id: cell.id, role: roleName, free })}
-                        onClick={() => game.dispatch({ type: 'assign', cellId: cell.id, role })}
-                      >
-                        {t('hive.assign', { role: roleName, free })}
-                      </button>
-                    );
-                  })}
-                  <button
-                    type="button"
-                    class="button"
-                    onClick={() => game.dispatch({ type: 'recycle', cellId: cell.id })}
-                  >
-                    {t('hive.recycle', { amount: data.breeding.recycleAminoAcids })}
-                  </button>
-                </div>
-              </CellCard>
-            );
-          })}
-        </div>
+                result={comparisons.get(cell.id)!.cmp}
+                best={best.has(cell.id)}
+              />
+            ))}
+          </div>
+        </>
       )}
-      <ArchiveSection />
+      <ArchiveSection game={game} />
       <p class="muted small" data-testid="stats">
         {t('hive.stats', { ...state.stats })}
       </p>
@@ -131,14 +109,134 @@ export function HiveScreen() {
   );
 }
 
-/** Mnemos's Archive: blueprints of replaced parents. */
-function ArchiveSection() {
-  const game = useGame();
+const slotName = (lineage: 'B' | 'T') => t(`hive.slot.${lineage}`);
+
+const VERDICT_KEYS = {
+  better: 'verdict.better',
+  mixed: 'verdict.mixed',
+  same: 'verdict.same',
+  worse: 'verdict.worse',
+} as const;
+
+/** One offspring: its verdict against the parent it could replace, and the actions. */
+function OffspringCard({
+  game,
+  cell,
+  result,
+  best,
+}: {
+  readonly game: GameController;
+  readonly cell: Antibody;
+  readonly result: Comparison;
+  readonly best: boolean;
+}) {
+  const { data, state } = game;
+  const parent = state.breeding.pair[cell.lineage];
+  const name = slotName(cell.lineage);
+  const verdict = (
+    <p class="verdict" data-testid="verdict" data-verdict={result.verdict}>
+      {best && <span class="badge best">{t('verdict.best')}</span>}
+      <span class={`badge verdict-${result.verdict}`}>
+        {t(VERDICT_KEYS[result.verdict], { name, ups: result.ups, downs: result.downs })}
+      </span>
+      {result.verdict !== 'same' && (
+        <span class="muted small" title={t('verdict.scoreHint')}>
+          {t('verdict.score', { score: formatScore(result.score) })}
+        </span>
+      )}
+    </p>
+  );
+  return (
+    <CellCard
+      cell={cell}
+      data={data}
+      compareWith={{ cell: parent, name, result }}
+      class={`offspring verdict-edge-${best ? 'best' : result.verdict}`}
+      summary={verdict}
+    >
+      <div class="actions">
+        <button
+          type="button"
+          class={best || result.verdict === 'better' ? 'button primary' : 'button'}
+          aria-label={t('hive.promote', { name })}
+          onClick={() => game.dispatch({ type: 'promote', cellId: cell.id })}
+        >
+          {t('hive.promoteShort')}
+        </button>
+        <button
+          type="button"
+          class="button"
+          onClick={() => game.dispatch({ type: 'recycle', cellId: cell.id })}
+        >
+          {t('hive.recycle', { amount: data.breeding.recycleAminoAcids })}
+        </button>
+        <AssignMenu game={game} cell={cell} />
+      </div>
+    </CellCard>
+  );
+}
+
+/** The trait a role works with, if it has one yet (defenders wait for battles). */
+function roleTrait(role: Role, data: GameData): string | null {
+  if (role === 'producer') return data.colony.producer.trait;
+  if (role === 'supplier') return data.colony.supplier.trait;
+  return null;
+}
+
+/** Assigning is a secondary choice, so the three role buttons fold away. */
+function AssignMenu({ game, cell }: { readonly game: GameController; readonly cell: Antibody }) {
+  const { data, state } = game;
+  const traits = traitsOf(cell, data);
+  const anyFree = ROLES.some((role) => freeSlots(state, data, role) > 0);
+  return (
+    <details class="assign">
+      <summary class="button">{t(anyFree ? 'hive.assignMenu' : 'hive.assignMenuFull')}</summary>
+      <div class="assign-options">
+        {ROLES.map((role) => {
+          const free = freeSlots(state, data, role);
+          const roleName = t(`role.${role}.name`);
+          const trait = roleTrait(role, data);
+          return (
+            <button
+              key={role}
+              type="button"
+              class="button"
+              disabled={free <= 0}
+              aria-label={t('hive.assignLabel', { id: cell.id, role: roleName, free })}
+              onClick={() => game.dispatch({ type: 'assign', cellId: cell.id, role })}
+            >
+              {t('hive.assign', { role: roleName, free })}
+              {trait && (
+                <span class="small muted-inline">
+                  {' · '}
+                  {t('hive.assignUses', {
+                    trait: t(`trait.${trait}.short`),
+                    value: formatValue(traits[trait] as number),
+                  })}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </details>
+  );
+}
+
+/** Mnemos's Archive: blueprints of replaced parents, folded away by default. */
+function ArchiveSection({ game }: { readonly game: GameController }) {
   const { data, state } = game;
   const { blueprints } = state.archive;
   return (
-    <>
-      <h3 id="archive-heading">{t('archive.heading')}</h3>
+    <details class="section">
+      <summary>
+        <h3 id="archive-heading">
+          {t('archive.headingCount', {
+            count: blueprints.length,
+            slots: data.colony.archiveSlots,
+          })}
+        </h3>
+      </summary>
       <p class="muted small">{t('archive.intro', { slots: data.colony.archiveSlots })}</p>
       {blueprints.length === 0 ? (
         <p class="muted">{t('archive.empty')}</p>
@@ -166,6 +264,6 @@ function ArchiveSection() {
           ))}
         </div>
       )}
-    </>
+    </details>
   );
 }

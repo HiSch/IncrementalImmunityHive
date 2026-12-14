@@ -7,6 +7,26 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 Each entry states whether the version contains a save-game migration.
 
+## 0.3.1 – Clearer Hive screen (unreleased)
+
+No save-game migration.
+
+- Promote advice in the Selection Chamber: every offspring shows a verdict
+  against the parent it would replace (Better, Mixed, Same or Weaker), the
+  change of each trait as a number (+1, −0.5) and an overall change in percent
+  (mean relative change of the shown traits). The biggest overall gain per
+  parent is marked ★ Best pick, gets a green edge and the filled Promote button.
+- Compact cards: traits in one aligned row, mutations and a changed target
+  profile in the head line, the lineage only for screen readers.
+- Less clutter: the introduction folds into "How breeding works", the three
+  role buttons fold into one Assign menu that also shows the trait each role
+  uses, and Mnemos's Archive is a folding section with its fill level.
+- One action row per offspring on common phone widths ("Promote",
+  "Recycle +5 AA", "Assign ▾"); the Promote button keeps its full name for
+  screen readers.
+- The Hive screen subscribes to the game once instead of once per card, so it
+  renders less often.
+
 ## 0.3.0 – Colony and economy (unreleased)
 
 - Colony roles: producers make amino acids (Proliferation), suppliers turn

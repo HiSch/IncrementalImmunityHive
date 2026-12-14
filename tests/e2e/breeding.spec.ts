@@ -23,6 +23,9 @@ test('shows the founders and breeds the first offspring', async ({ page }) => {
   await expect(page.getByText('Selection Chamber (1/4)')).toBeVisible();
   await expect(chamber(page)).toHaveCount(1);
   await expect(chamber(page).first()).toContainText('Gen 1');
+  await expect(chamber(page).first().getByTestId('verdict')).toContainText(
+    /^(★ Best pick)?(Better than|Mixed vs|Same as|Weaker than) (Vela|Thal)/,
+  );
 });
 
 test('promotes and recycles offspring', async ({ page }) => {
