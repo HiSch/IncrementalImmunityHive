@@ -15,7 +15,7 @@ import {
 import { applyCommand, type Command } from '../../src/core/commands';
 import { createGame, type GameState } from '../../src/core/state';
 import { advance } from '../../src/core/tick';
-import { DATA } from './helpers';
+import { DATA, withProgress } from './helpers';
 
 function run(state: GameState, command: Command): GameState {
   const result = applyCommand(state, command, DATA);
@@ -30,7 +30,7 @@ function withOffspring(count: number, seed = 5): GameState {
 }
 
 function rich(state: GameState): GameState {
-  return { ...state, resources: { aminoAcids: 1e6, cytokines: 1e6 } };
+  return withProgress({ ...state, resources: { aminoAcids: 1e6, cytokines: 1e6 } });
 }
 
 describe('slots and chambers', () => {
@@ -47,22 +47,25 @@ describe('slots and chambers', () => {
     const ducts = DATA.colony.buildings.find((b) => b.id === 'nutrientDucts')!;
     expect(upgradeCost(state, ducts)).toEqual({ aminoAcids: 20 });
     state = run(state, { type: 'upgrade', buildingId: 'nutrientDucts' });
-    expect(upgradeCost(state, ducts)).toEqual({ aminoAcids: 27 });
+    expect(upgradeCost(state, ducts)).toEqual({ aminoAcids: 29 });
     state = run(state, { type: 'upgrade', buildingId: 'nutrientDucts' });
-    expect(upgradeCost(state, ducts)).toEqual({ aminoAcids: Math.ceil(20 * 1.35 ** 2) });
+    expect(upgradeCost(state, ducts)).toEqual({ aminoAcids: Math.ceil(20 * 1.45 ** 2) });
     expect(slotCount(state, DATA, 'producer')).toBe(4);
-    expect(state.resources.aminoAcids).toBe(1e6 - 20 - 27);
+    expect(state.resources.aminoAcids).toBe(1e6 - 20 - 29);
   });
 
   it('refuses upgrades the player cannot afford', () => {
-    const state = createGame(1, DATA);
+    const state = withProgress(createGame(1, DATA));
     const result = applyCommand(state, { type: 'upgrade', buildingId: 'signalLab' }, DATA);
     expect(result).toMatchObject({ ok: false, error: 'cannotAfford' });
     expect(result.state).toBe(state);
   });
 
   it('needs cytokines for the Follicle Barracks and stops at 12 defender slots', () => {
-    let state = { ...createGame(1, DATA), resources: { aminoAcids: 1e6, cytokines: 0 } };
+    let state = withProgress({
+      ...createGame(1, DATA),
+      resources: { aminoAcids: 1e6, cytokines: 0 },
+    });
     expect(
       applyCommand(state, { type: 'upgrade', buildingId: 'follicleBarracks' }, DATA),
     ).toMatchObject({ ok: false, error: 'cannotAfford' });
@@ -82,6 +85,30 @@ describe('slots and chambers', () => {
     state = advance(state, breedingTicks(state, DATA) * 10, DATA);
     expect(state.breeding.chamber).toHaveLength(5);
   });
+
+  it('opens the Signal Lab and the Barracks only after the first battles', () => {
+    const state = { ...createGame(1, DATA), resources: { aminoAcids: 1e6, cytokines: 1e6 } };
+    for (const buildingId of ['signalLab', 'follicleBarracks']) {
+      expect(applyCommand(state, { type: 'upgrade', buildingId }, DATA)).toMatchObject({
+        ok: false,
+        error: 'locked',
+      });
+    }
+    expect(
+      applyCommand(
+        withProgress(state, 'airways', 1),
+        { type: 'upgrade', buildingId: 'follicleBarracks' },
+        DATA,
+      ).ok,
+    ).toBe(true);
+    expect(
+      applyCommand(
+        withProgress(state, 'airways', 2),
+        { type: 'upgrade', buildingId: 'signalLab' },
+        DATA,
+      ).ok,
+    ).toBe(false);
+  });
 });
 
 describe('roles', () => {
@@ -100,14 +127,14 @@ describe('roles', () => {
     expect(noLab).toMatchObject({ ok: false, error: 'noFreeSlot' });
   });
 
-  it('produces 0.2 × (1 + PRO / 20) amino acids per second', () => {
+  it('produces 0.2 × √(1 + PRO / 20) amino acids per second', () => {
     let state = withOffspring(1);
     const cell = state.breeding.chamber[0]!;
     state = run(state, { type: 'assign', cellId: cell.id, role: 'producer' });
     const rate = producerRate(cell, DATA);
     const pro =
       (cell.genome.PRO!.alleles[0] as number) / 2 + (cell.genome.PRO!.alleles[1] as number) / 2;
-    expect(rate).toBeCloseTo(0.2 * (1 + pro / 20), 10);
+    expect(rate).toBeCloseTo(0.2 * Math.sqrt(1 + pro / 20), 10);
     const before = state.resources.aminoAcids;
     const after = advance(state, 100, DATA);
     expect(after.resources.aminoAcids - before).toBeCloseTo(rate * 10, 6);

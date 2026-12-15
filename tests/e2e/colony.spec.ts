@@ -3,7 +3,7 @@
 
 import { expect, test, type Page } from '@playwright/test';
 
-/** With the founders, one offspring arrives about every 21.4 seconds. */
+/** With the founders, one offspring arrives about every 21.1 seconds. */
 const ONE_OFFSPRING_MS = 22_000;
 
 const chamber = (page: Page) => page.getByTestId('chamber').getByTestId('cell-card');
@@ -34,12 +34,12 @@ test('assigns offspring as producers and upgrades the Nutrient Ducts', async ({ 
 
   const upgrade = page.getByRole('button', { name: /^Upgrade Nutrient Ducts for 20 AA/ });
   await expect(upgrade).toBeDisabled();
-  await page.clock.runFor(40_000);
+  await page.clock.runFor(50_000);
   await expect(upgrade).toBeEnabled();
   await upgrade.click();
   await expect(page.getByRole('heading', { name: 'Producers (2/3)' })).toBeVisible();
   await expect(
-    page.getByRole('button', { name: /^Upgrade Nutrient Ducts for 27 AA/ }),
+    page.getByRole('button', { name: /^Upgrade Nutrient Ducts for 29 AA/ }),
   ).toBeVisible();
 
   const overflow = await page.evaluate(

@@ -7,6 +7,51 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 Each entry states whether the version contains a save-game migration.
 
+## 0.4.0 – Battle (unreleased)
+
+Save-game migration from version 2 to 3: every cell gets the combat genes
+NEU, TAG and CMP (the breeding pair the founders' alleles 1/0 and 0/1, all
+other cells 0/0), defenders become IgG, and the game starts with no battle
+progress, no antigen samples and full Soma Integrity.
+
+- New Battle tab: pick a region and a wave, see the enemies and the reward,
+  and send the defender squad. The battle is a deterministic simulation from
+  the squad, the wave and a seed, so a stored battle replays to the same log.
+  The text log replays at 4× speed with hit-point bars and can be skipped.
+- Three regions in `data/pathogens.json`: Airways (viruses, 15 waves, boss
+  The Sniffle Strain), Lungs (bacteria, 25 waves) and Gut (parasites, 30
+  waves). Viruses hide and copy themselves and drift every third wave;
+  bacteria split and adapt to the profile that hurts them most; parasites
+  carry armour and hit the whole squad. Every 10th wave brings a guardian.
+- Damage = AFF × isotype × profile (×1.5 matching, ×0.8 other) × memory ×
+  tagging × (1 − resistance) − armour. New genes Neutralization, Tagging and
+  Complement give chances per hit with diminishing returns.
+- Isotypes IgG, IgM (wave 5), IgA and IgE, switched for cytokines.
+- Friendly fire below self-tolerance 40, shown as red log lines; it costs
+  Soma Integrity (new value in the header), as do lost battles. Soma
+  regenerates 1 per minute.
+- Exhausted defenders lose 10 % of their remaining lifespan. Defenders that
+  retire after 5 wins become memory cells (+1 % damage against the families
+  they fought).
+- Rewards: amino acids growing per wave and antigen samples per family.
+  From Airways wave 10, 10 samples prime Thal: the next 10 offspring flip
+  their target profile to that family with 25 % chance.
+- The Follicle Barracks open after the first win, the Signal Lab after
+  wave 3.
+
+Balancing (checked with `npm run sim` and `tests/unit/balance.test.ts`):
+
+- The Airways boss falls after about 1.5–3 hours (median about 2 hours).
+- Proliferation speeds breeding up along a square-root curve: founders 21 s,
+  PRO 40 about 14 s (was 10 s); producer output also grows with the square
+  root of PRO, and Nutrient Ducts cost ×1.45 per level.
+- Amino acids no longer pile up: with battles the Signal Lab and the Barracks
+  are worth buying, and the stock stays within one or two upgrades.
+- Self-tolerance falls more slowly: each mutation costs 0.25–1 tolerance
+  (was 1–4) and tolerance drift is symmetric (±4). Greedy play keeps the pair
+  above 40 for about 2 hours and reaches 0 only after about 4 hours of
+  Proliferation-heavy selection.
+
 ## 0.3.1 – Clearer Hive screen (unreleased)
 
 No save-game migration.

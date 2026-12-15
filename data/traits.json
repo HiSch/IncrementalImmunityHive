@@ -97,10 +97,64 @@
       "mutation": {
         "shift": {
           "chance": 0.06,
-          "add": [-6, 3]
+          "add": [-4, 4]
         }
       },
       "mutationCost": false
+    },
+    {
+      "id": "NEU",
+      "kind": "numeric",
+      "expression": "additive",
+      "visible": true,
+      "min": 0,
+      "unit": "",
+      "mutation": {
+        "drift": {
+          "chance": 0.06,
+          "add": [-0.3, 0.5]
+        },
+        "leap": {
+          "chance": 0.005,
+          "add": [1, 2]
+        }
+      }
+    },
+    {
+      "id": "TAG",
+      "kind": "numeric",
+      "expression": "additive",
+      "visible": true,
+      "min": 0,
+      "unit": "",
+      "mutation": {
+        "drift": {
+          "chance": 0.06,
+          "add": [-0.3, 0.5]
+        },
+        "leap": {
+          "chance": 0.005,
+          "add": [1, 2]
+        }
+      }
+    },
+    {
+      "id": "CMP",
+      "kind": "numeric",
+      "expression": "additive",
+      "visible": true,
+      "min": 0,
+      "unit": "",
+      "mutation": {
+        "drift": {
+          "chance": 0.06,
+          "add": [-0.3, 0.5]
+        },
+        "leap": {
+          "chance": 0.005,
+          "add": [1, 2]
+        }
+      }
     }
   ]
 }

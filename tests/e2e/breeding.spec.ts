@@ -3,7 +3,7 @@
 
 import { expect, test, type Page } from '@playwright/test';
 
-/** With the founders, one offspring arrives about every 21.4 seconds. */
+/** With the founders, one offspring arrives about every 21.1 seconds. */
 const ONE_OFFSPRING_MS = 22_000;
 
 const chamber = (page: Page) => page.getByTestId('chamber').getByTestId('cell-card');

@@ -3,14 +3,15 @@
   "tickRate": 10,
   "interval": {
     "trait": "PRO",
-    "baseSeconds": 30,
+    "baseSeconds": 25,
     "proReference": 20,
+    "exponent": 0.5,
     "minSeconds": 1
   },
   "recycleAminoAcids": 5,
   "toleranceCost": {
     "trait": "TOL",
-    "amount": [1, 4]
+    "amount": [0.25, 1.0]
   },
   "save": {
     "autosaveSeconds": 30,
@@ -25,7 +26,10 @@
       "PRO": [8, 8],
       "LIF": [35, 40],
       "TGT": ["generalist", "viral"],
-      "TOL": [82, 78]
+      "TOL": [82, 78],
+      "NEU": [1, 0],
+      "TAG": [1, 0],
+      "CMP": [1, 0]
     },
     "T": {
       "AFF": [7, 9],
@@ -33,7 +37,10 @@
       "PRO": [9, 7],
       "LIF": [30, 45],
       "TGT": ["generalist", "generalist"],
-      "TOL": [80, 76]
+      "TOL": [80, 76],
+      "NEU": [0, 1],
+      "TAG": [0, 1],
+      "CMP": [0, 1]
     }
   }
 }

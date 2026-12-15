@@ -109,8 +109,19 @@ function step(n: number, m: StepMutation, rng: Rng): number {
   return m.factor ? n * (1 + rng.uniform(...m.factor)) : n + rng.uniform(...m.add!);
 }
 
-function mutateAllele(trait: Trait, value: Allele, rng: Rng): MutatedAllele {
+/** A primed parent: its allele of `trait` flips to `value` with `chance` instead of the usual flip. */
+export interface Priming {
+  readonly trait: string;
+  readonly value: string;
+  readonly chance: number;
+}
+
+function mutateAllele(trait: Trait, value: Allele, rng: Rng, priming?: Priming): MutatedAllele {
   if (trait.kind === 'profile') {
+    if (priming && priming.trait === trait.id) {
+      if (rng.chance(priming.chance)) return { value: priming.value, mutation: 'flip' };
+      return { value, mutation: null };
+    }
     const flip = trait.mutation.flip;
     if (flip && rng.chance(flip.chance)) return { value: rng.pick(trait.values), mutation: 'flip' };
     return { value, mutation: null };
@@ -148,14 +159,21 @@ export interface Offspring {
  * The random calls happen in a fixed order, so the result depends only on
  * the parents, the data and the generator state.
  */
-export function inherit(mother: Genome, father: Genome, data: GameData, rng: Rng): Offspring {
+export function inherit(
+  mother: Genome,
+  father: Genome,
+  data: GameData,
+  rng: Rng,
+  /** Priming of the father (Thal), if any. */
+  priming?: Priming,
+): Offspring {
   const genome: Record<string, { alleles: [Allele, Allele]; mutations: MutationId[] }> = {};
   let costly = 0;
   for (const t of data.traits) {
     const fromMother = gene(mother, t.id).alleles[rng.int(2)]!;
     const fromFather = gene(father, t.id).alleles[rng.int(2)]!;
     const first = mutateAllele(t, fromMother, rng);
-    const second = mutateAllele(t, fromFather, rng);
+    const second = mutateAllele(t, fromFather, rng, priming);
     const mutations: MutationId[] = [];
     for (const m of [first.mutation, second.mutation]) {
       if (m === null) continue;

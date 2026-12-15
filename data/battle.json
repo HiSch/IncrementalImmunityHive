@@ -1,0 +1,123 @@
+{
+  "$schema": "./schema/battle.schema.json",
+  "timeLimitSeconds": 60,
+  "recoverySeconds": 30,
+  "hpPerStability": 10,
+  "traits": {
+    "affinity": "AFF",
+    "stability": "STB",
+    "profile": "TGT",
+    "tolerance": "TOL",
+    "neutralization": "NEU",
+    "tagging": "TAG",
+    "complement": "CMP"
+  },
+  "profileFactor": {
+    "match": 1.5,
+    "neutral": 1,
+    "other": 0.8
+  },
+  "isotypes": [
+    {
+      "id": "IgG",
+      "damage": 1,
+      "hp": 1,
+      "attackSeconds": 1,
+      "targets": 1,
+      "cost": {}
+    },
+    {
+      "id": "IgM",
+      "damage": 0.6,
+      "hp": 1.8,
+      "attackSeconds": 1.5,
+      "targets": 3,
+      "cost": {
+        "cytokines": 3
+      },
+      "unlock": {
+        "region": "airways",
+        "wave": 5
+      }
+    },
+    {
+      "id": "IgA",
+      "damage": 0.9,
+      "hp": 1.2,
+      "attackSeconds": 1,
+      "targets": 1,
+      "mucosalBonus": 1.5,
+      "cost": {
+        "cytokines": 3
+      },
+      "unlock": {
+        "region": "airways",
+        "wave": 15
+      }
+    },
+    {
+      "id": "IgE",
+      "damage": 1.6,
+      "hp": 0.7,
+      "attackSeconds": 1.2,
+      "targets": 1,
+      "armourFactor": 0.5,
+      "toleranceOffset": -15,
+      "cost": {
+        "cytokines": 5
+      },
+      "unlock": {
+        "region": "lungs",
+        "wave": 25
+      }
+    }
+  ],
+  "specials": {
+    "neutralization": {
+      "reference": 100,
+      "bossDamage": 0.03
+    },
+    "tagging": {
+      "reference": 100,
+      "seconds": 5,
+      "bonus": 0.25
+    },
+    "complement": {
+      "reference": 150,
+      "share": 0.5
+    }
+  },
+  "friendlyFire": {
+    "threshold": 40,
+    "divisor": 200,
+    "somaLoss": 0.2
+  },
+  "exhaustionLifespanLoss": 0.1,
+  "soma": {
+    "start": 100,
+    "max": 100,
+    "regenPerMinute": 1,
+    "lossPerDefeat": 2
+  },
+  "rewards": {
+    "aminoAcids": 10,
+    "factor": 1.08,
+    "antigens": 1,
+    "guardianAntigens": 3,
+    "bossAntigens": 5
+  },
+  "memory": {
+    "winsNeeded": 5,
+    "max": 20,
+    "damageBonus": 0.01
+  },
+  "priming": {
+    "cost": 10,
+    "offspring": 10,
+    "flipChance": 0.25,
+    "unlock": {
+      "region": "airways",
+      "wave": 10
+    }
+  }
+}

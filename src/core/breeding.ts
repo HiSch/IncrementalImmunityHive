@@ -12,13 +12,17 @@ export function traitsOf(cell: Antibody, data: GameData) {
   return express(cell.genome, data, cell.fixed);
 }
 
-/** Breeding interval in seconds: base × ref / (ref + mean speed trait of the pair), never below the minimum. */
+/**
+ * Breeding interval in seconds: base × (ref / (ref + mean speed trait of the pair))^exponent,
+ * never below the minimum.
+ */
 export function breedingSeconds(state: GameState, data: GameData): number {
-  const { trait, baseSeconds, proReference, minSeconds } = data.breeding.interval;
+  const { trait, baseSeconds, proReference, exponent, minSeconds } = data.breeding.interval;
   const b = traitsOf(state.breeding.pair.B, data)[trait] as number;
   const t = traitsOf(state.breeding.pair.T, data)[trait] as number;
   const mean = (b + t) / 2;
-  return Math.max(minSeconds, (baseSeconds * proReference) / (proReference + Math.max(0, mean)));
+  const speed = (proReference / (proReference + Math.max(0, mean))) ** exponent;
+  return Math.max(minSeconds, baseSeconds * speed);
 }
 
 export function breedingTicks(state: GameState, data: GameData): number {
@@ -36,9 +40,21 @@ export function isChamberFull(state: GameState, data: GameData): boolean {
 }
 
 function birth(state: GameState, data: GameData, rng: Rng): Antibody {
-  const { pair, nextSerial } = state.breeding;
+  const { pair, nextSerial, priming } = state.breeding;
   const lineage: Lineage = rng.chance(0.5) ? 'B' : 'T';
-  const child = inherit(pair.B.genome, pair.T.genome, data, rng);
+  const child = inherit(
+    pair.B.genome,
+    pair.T.genome,
+    data,
+    rng,
+    priming
+      ? {
+          trait: data.battle.traits.profile,
+          value: priming.family,
+          chance: data.battle.priming.flipChance,
+        }
+      : undefined,
+  );
   return {
     id: cellId(lineage, nextSerial),
     lineage,
@@ -70,12 +86,14 @@ export function breedingSystem(state: GameState, data: GameData, rng: Rng, dt: n
     }
     const child = birth(next, data, rng);
     progress -= needed;
+    const priming = next.breeding.priming;
     next = {
       ...next,
       breeding: {
         ...next.breeding,
         chamber: [...next.breeding.chamber, child],
         nextSerial: next.breeding.nextSerial + 1,
+        priming: priming && priming.left > 1 ? { ...priming, left: priming.left - 1 } : null,
       },
       stats: { ...next.stats, born: next.stats.born + 1 },
     };

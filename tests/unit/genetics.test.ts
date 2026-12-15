@@ -50,6 +50,9 @@ describe('expression', () => {
       LIF: 37.5,
       TGT: 'viral',
       TOL: 78,
+      NEU: 1,
+      TAG: 1,
+      CMP: 1,
     });
     expect(express(thal, DATA)).toEqual({
       AFF: 8,
@@ -58,6 +61,9 @@ describe('expression', () => {
       LIF: 37.5,
       TGT: 'generalist',
       TOL: 76,
+      NEU: 1,
+      TAG: 1,
+      CMP: 1,
     });
   });
 });
@@ -83,15 +89,17 @@ describe('inheritance', () => {
     let genome = vela;
     for (let generation = 0; generation < 30; generation++) {
       const child = inherit(genome, thal, data, rng);
-      // AFF, STB, PRO, LIF and TGT mutate on both alleles: 10 costly mutations; TOL shifts cost nothing.
-      expect(child.mutationCount).toBe(10);
+      // AFF, STB, PRO, LIF, TGT, NEU, TAG and CMP mutate on both alleles: 16 costly
+      // mutations; TOL shifts cost nothing.
+      expect(child.mutationCount).toBe(16);
       for (const allele of child.genome.TOL!.alleles) {
         expect(allele).toBeGreaterThanOrEqual(0);
         expect(allele).toBeLessThanOrEqual(100);
       }
       genome = child.genome;
     }
-    expect(express(genome, data).TOL).toBeLessThan(20);
+    // 16 costly mutations × U(0.25, 1) cost about 10 tolerance per generation.
+    expect(express(genome, data).TOL).toBeLessThan(70);
   });
 
   it('keeps the mutation rate near the data values', () => {
@@ -99,9 +107,9 @@ describe('inheritance', () => {
     let mutations = 0;
     const births = 4000;
     for (let i = 0; i < births; i++) mutations += inherit(vela, thal, DATA, rng).mutationCount;
-    // 4 numeric genes × 2 alleles × 6.5 % + TGT 2 × 2 % = 0.56 costly mutations per birth.
-    expect(mutations / births).toBeGreaterThan(0.5);
-    expect(mutations / births).toBeLessThan(0.62);
+    // 7 numeric genes × 2 alleles × 6.5 % + TGT 2 × 2 % = 0.95 costly mutations per birth.
+    expect(mutations / births).toBeGreaterThan(0.88);
+    expect(mutations / births).toBeLessThan(1.02);
   });
 
   it('is deterministic for the same generator state', () => {

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
+import { simulateBattle } from '../../src/core/battle';
 import { breedingTicks } from '../../src/core/breeding';
 import { createGame, STATE_VERSION } from '../../src/core/state';
 import { advance } from '../../src/core/tick';
@@ -11,6 +12,7 @@ import { migrate, SaveError } from '../../src/persistence/migrate';
 import { LocalStorageStore, MemoryStore, SaveManager } from '../../src/persistence/storage';
 import sampleV1 from './fixtures/save-v1.json';
 import sampleV2 from './fixtures/save-v2.json';
+import sampleV3 from './fixtures/save-v3.json';
 import { DATA } from './helpers';
 
 function playedState() {
@@ -82,9 +84,20 @@ describe('migration', () => {
     expect(state.resources).toEqual({ aminoAcids: sampleV1.resources.aminoAcids, cytokines: 0 });
     expect(state.colony).toEqual(fresh.colony);
     expect(state.archive).toEqual({ blueprints: [] });
-    expect(state.stats).toEqual({ ...sampleV1.stats, assigned: 0, retired: 0 });
+    expect(state.stats).toEqual({
+      ...sampleV1.stats,
+      assigned: 0,
+      retired: 0,
+      battles: 0,
+      victories: 0,
+      friendlyFire: 0,
+    });
     // Everything from version 1 is kept.
-    expect(state.breeding).toEqual(sampleV1.breeding);
+    expect(state.breeding.chamber.map((c) => c.id)).toEqual(
+      sampleV1.breeding.chamber.map((c) => c.id),
+    );
+    expect(state.breeding.pair.B.genome.AFF).toEqual(sampleV1.breeding.pair.B.genome.AFF);
+    expect(state.breeding.progress).toBe(sampleV1.breeding.progress);
     expect(state.rngState).toEqual(sampleV1.rngState);
   });
 
@@ -96,6 +109,38 @@ describe('migration', () => {
     expect(next.resources.aminoAcids + next.resources.cytokines).not.toBe(
       state.resources.aminoAcids + state.resources.cytokines,
     );
+  });
+
+  it('adds combat genes, isotypes and battle progress to a version 2 save', () => {
+    const state = migrate(structuredClone(sampleV2));
+    const fresh = createGame(1, DATA);
+    expect(state.breeding.pair.B.genome.NEU!.alleles).toEqual([1, 0]);
+    expect(state.breeding.pair.T.genome.CMP!.alleles).toEqual([0, 1]);
+    for (const m of state.colony.members) {
+      expect(m.cell.genome.TAG!.alleles).toEqual([0, 0]);
+      expect(m.isotype).toBe(m.role === 'defender' ? 'IgG' : null);
+      expect(m.wins).toBe(0);
+    }
+    for (const b of state.archive.blueprints) expect(b.cell.genome.NEU).toBeDefined();
+    expect(state.antigens).toEqual(fresh.antigens);
+    expect(state.soma).toBe(fresh.soma);
+    expect(state.battle).toEqual(fresh.battle);
+    expect(state.colony.memory).toEqual([]);
+    expect(state.breeding.priming).toBeNull();
+    // Kept from version 2.
+    expect(state.colony.members.map((m) => m.retiresTick)).toEqual(
+      sampleV2.colony.members.map((m) => m.retiresTick),
+    );
+    expect(state.rngState).toEqual(sampleV2.rngState);
+  });
+
+  it('loads the stored version 3 sample save and replays its last battle', () => {
+    const state = migrate(structuredClone(sampleV3));
+    expect(state.battle.regions.airways?.cleared).toBeGreaterThan(0);
+    const last = state.battle.last!;
+    expect(simulateBattle(last.input, DATA).outcome).toBe(last.outcome);
+    const next = advance(state, 600, DATA);
+    expect(next.tick).toBe(state.tick + 600);
   });
 
   it('rejects damaged saves', () => {

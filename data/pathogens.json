@@ -1,0 +1,159 @@
+{
+  "$schema": "./schema/pathogens.schema.json",
+  "families": [
+    {
+      "id": "viral",
+      "hiding": {
+        "exposedSeconds": 3,
+        "hiddenSeconds": 4,
+        "copyChance": 0.25
+      },
+      "maxCountFactor": 3,
+      "drift": {
+        "everyWaves": 3,
+        "damageFactor": 0.8
+      }
+    },
+    {
+      "id": "bacterial",
+      "splitting": {
+        "seconds": 8,
+        "above": 0.5
+      },
+      "maxCountFactor": 3,
+      "adaptation": {
+        "perWave": 0.03,
+        "max": 0.3
+      }
+    },
+    {
+      "id": "parasitic",
+      "hitsAll": true,
+      "maxCountFactor": 1
+    }
+  ],
+  "regions": [
+    {
+      "id": "airways",
+      "family": "viral",
+      "waves": 15,
+      "scaling": {
+        "hp": 1.25,
+        "damage": 1.15
+      },
+      "mucosal": false,
+      "count": {
+        "base": 3,
+        "perWaves": 3
+      },
+      "enemy": {
+        "id": "rhinalVirion",
+        "hp": 15,
+        "damage": 1,
+        "attackSeconds": 1.5
+      },
+      "guardian": {
+        "every": 10,
+        "escorts": 4,
+        "enemy": {
+          "id": "guardianVirion",
+          "hp": 1200,
+          "damage": 8,
+          "attackSeconds": 2
+        }
+      },
+      "boss": {
+        "id": "sniffleStrain",
+        "hp": 12000,
+        "damage": 14,
+        "attackSeconds": 1.5
+      }
+    },
+    {
+      "id": "lungs",
+      "family": "bacterial",
+      "waves": 25,
+      "scaling": {
+        "hp": 1.12,
+        "damage": 1.06
+      },
+      "mucosal": true,
+      "unlock": {
+        "region": "airways",
+        "wave": 15
+      },
+      "count": {
+        "base": 4,
+        "perWaves": 4
+      },
+      "enemy": {
+        "id": "bronchialCoccus",
+        "hp": 600,
+        "damage": 10,
+        "attackSeconds": 1.5
+      },
+      "guardian": {
+        "every": 10,
+        "escorts": 4,
+        "enemy": {
+          "id": "capsuleColony",
+          "hp": 12000,
+          "damage": 25,
+          "attackSeconds": 2
+        }
+      },
+      "boss": {
+        "id": "greySwarm",
+        "hp": 60000,
+        "damage": 35,
+        "attackSeconds": 1.5,
+        "resistance": 0.3,
+        "resistanceDropPerProfile": 0.05
+      }
+    },
+    {
+      "id": "gut",
+      "family": "parasitic",
+      "waves": 30,
+      "scaling": {
+        "hp": 1.12,
+        "damage": 1.08
+      },
+      "mucosal": true,
+      "unlock": {
+        "region": "lungs",
+        "wave": 25
+      },
+      "count": {
+        "base": 1,
+        "perWaves": 10
+      },
+      "enemy": {
+        "id": "gutFluke",
+        "hp": 5000,
+        "damage": 15,
+        "attackSeconds": 2,
+        "armour": 40,
+        "armourPerWave": 1
+      },
+      "guardian": {
+        "every": 10,
+        "escorts": 1,
+        "enemy": {
+          "id": "hookedGiant",
+          "hp": 25000,
+          "damage": 30,
+          "attackSeconds": 2.5,
+          "armour": 60
+        }
+      },
+      "boss": {
+        "id": "wormLord",
+        "hp": 150000,
+        "damage": 45,
+        "attackSeconds": 2,
+        "armour": 100
+      }
+    }
+  ]
+}

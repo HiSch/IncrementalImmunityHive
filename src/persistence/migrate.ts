@@ -31,6 +31,67 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
       stats: { ...stats, assigned: 0, retired: 0 },
     };
   },
+  /**
+   * v0.3 → v0.4: battles. Every cell gets the three combat genes (the breeding
+   * pair the founders' alleles, everybody else none), defenders the IgG isotype,
+   * and the game antigen samples, Soma Integrity and battle progress.
+   */
+  2: (save) => {
+    const special = (alleles: [number, number]) => ({ alleles, mutations: [] });
+    const withGenes = (cell: unknown, alleles: [number, number]) => {
+      if (!isRecord(cell) || !isRecord(cell.genome)) return cell;
+      return {
+        ...cell,
+        genome: {
+          ...cell.genome,
+          NEU: special(alleles),
+          TAG: special(alleles),
+          CMP: special(alleles),
+        },
+      };
+    };
+    const none = (cell: unknown) => withGenes(cell, [0, 0]);
+    const breeding = isRecord(save.breeding) ? save.breeding : {};
+    const pair = isRecord(breeding.pair) ? breeding.pair : {};
+    const colony = isRecord(save.colony) ? save.colony : {};
+    const archive = isRecord(save.archive) ? save.archive : {};
+    const stats = isRecord(save.stats) ? save.stats : {};
+    const list = (value: unknown) => (Array.isArray(value) ? value : []);
+    return {
+      ...save,
+      antigens: { viral: 0, bacterial: 0, parasitic: 0 },
+      soma: 100,
+      breeding: {
+        ...breeding,
+        pair: { B: withGenes(pair.B, [1, 0]), T: withGenes(pair.T, [0, 1]) },
+        chamber: list(breeding.chamber).map(none),
+        priming: null,
+      },
+      colony: {
+        ...colony,
+        members: list(colony.members).map((m: unknown) =>
+          isRecord(m)
+            ? {
+                ...m,
+                cell: none(m.cell),
+                isotype: m.role === 'defender' ? 'IgG' : null,
+                wins: 0,
+                fought: [],
+              }
+            : m,
+        ),
+        memory: [],
+      },
+      archive: {
+        ...archive,
+        blueprints: list(archive.blueprints).map((b: unknown) =>
+          isRecord(b) ? { ...b, cell: none(b.cell) } : b,
+        ),
+      },
+      battle: { regions: {}, readyTick: 0, last: null },
+      stats: { ...stats, battles: 0, victories: 0, friendlyFire: 0 },
+    };
+  },
 };
 
 export type SaveErrorCode = 'notASave' | 'damaged' | 'checksum' | 'newerVersion';
@@ -70,7 +131,11 @@ function assertState(
     Array.isArray(save.colony.members) &&
     isRecord(save.colony.buildings) &&
     isRecord(save.archive) &&
-    Array.isArray(save.archive.blueprints);
+    Array.isArray(save.archive.blueprints) &&
+    isRecord(save.antigens) &&
+    typeof save.soma === 'number' &&
+    isRecord(save.battle) &&
+    isRecord(save.battle.regions);
   if (!ok) throw new SaveError('damaged');
 }
 

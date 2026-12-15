@@ -6,12 +6,13 @@
  * saved as a whole. Derived values such as expressed traits are not stored.
  */
 
+import type { BattleInput, Outcome, Rewards } from './battle';
 import type { GameData, ResourceId } from './data';
 import { genomeFromFounder, type Genome } from './genetics';
 import { seedState, type RngState } from './rng';
 
 /** Save format version. Raise it and add a migration in src/persistence/migrate.ts. */
-export const STATE_VERSION = 2;
+export const STATE_VERSION = 3;
 
 export type Lineage = 'B' | 'T';
 export const LINEAGES: readonly Lineage[] = ['B', 'T'];
@@ -38,6 +39,8 @@ export interface BreedingState {
   /** The Selection Chamber: offspring waiting for the player's choice. */
   readonly chamber: readonly Antibody[];
   readonly nextSerial: number;
+  /** Thal primed with antigen samples: the next offspring lean towards `family`. */
+  readonly priming: { readonly family: string; readonly left: number } | null;
 }
 
 export type Role = 'producer' | 'supplier' | 'defender';
@@ -52,12 +55,54 @@ export interface Member {
   readonly retiresTick: number;
   /** Supplier: ticks of work towards the next conversion; unused by other roles. */
   readonly work: number;
+  /** Defender: its isotype (data/battle.json); null for other roles. */
+  readonly isotype: string | null;
+  /** Battles won as a defender. */
+  readonly wins: number;
+  /** Pathogen families it has beaten. */
+  readonly fought: readonly string[];
+}
+
+/** A retired veteran defender: a small permanent damage bonus against the families it fought. */
+export interface MemoryCell {
+  readonly id: string;
+  readonly families: readonly string[];
+  readonly retiredTick: number;
 }
 
 export interface ColonyState {
   readonly members: readonly Member[];
   /** Upgrade level per building id (data/colony.json). */
   readonly buildings: Readonly<Record<string, number>>;
+  readonly memory: readonly MemoryCell[];
+}
+
+/** Battle progress of one region; regions without an entry have none. */
+export interface RegionProgress {
+  /** Highest wave cleared. */
+  readonly cleared: number;
+  /** Resistance the strain has built up per target profile (bacteria). */
+  readonly resistance: Readonly<Record<string, number>>;
+  /** Tick of the last antigenic drift (viruses); defenders born before it deal less damage. */
+  readonly driftTick: number;
+}
+
+/** The last battle: its input replays the full log, so the log itself is not stored. */
+export interface LastBattle {
+  readonly input: BattleInput;
+  readonly tick: number;
+  readonly outcome: Outcome;
+  readonly rewards: Rewards | null;
+  readonly firstClear: boolean;
+  readonly friendlyHits: number;
+  readonly exhausted: number;
+}
+
+export interface BattleState {
+  readonly regions: Readonly<Record<string, RegionProgress>>;
+  /** The squad can fight again from this tick on. */
+  readonly readyTick: number;
+  readonly last: LastBattle | null;
 }
 
 /** A replaced parent kept in Mnemos's Archive; pinned blueprints are never pushed out. */
@@ -78,6 +123,9 @@ export interface Stats {
   readonly recycled: number;
   readonly assigned: number;
   readonly retired: number;
+  readonly battles: number;
+  readonly victories: number;
+  readonly friendlyFire: number;
 }
 
 export type Resources = Readonly<Record<ResourceId, number>>;
@@ -90,9 +138,14 @@ export interface GameState {
   readonly seed: number;
   readonly rngState: RngState;
   readonly resources: Resources;
+  /** Antigen samples per pathogen family. */
+  readonly antigens: Readonly<Record<string, number>>;
+  /** Soma Integrity: Mara's health, 0–100. */
+  readonly soma: number;
   readonly breeding: BreedingState;
   readonly colony: ColonyState;
   readonly archive: ArchiveState;
+  readonly battle: BattleState;
   readonly stats: Stats;
 }
 
@@ -121,6 +174,8 @@ export function createGame(seed: number, data: GameData, now = 0): GameState {
     seed: seed >>> 0,
     rngState: seedState(seed),
     resources: { aminoAcids: 0, cytokines: 0 },
+    antigens: Object.fromEntries(data.pathogens.families.map((f) => [f.id, 0])),
+    soma: data.battle.soma.start,
     breeding: {
       pair: {
         B: founder('B', 1, genomeFromFounder(data.breeding.founders.B)),
@@ -129,12 +184,24 @@ export function createGame(seed: number, data: GameData, now = 0): GameState {
       progress: 0,
       chamber: [],
       nextSerial: 3,
+      priming: null,
     },
     colony: {
       members: [],
       buildings: Object.fromEntries(data.colony.buildings.map((b) => [b.id, 0])),
+      memory: [],
     },
     archive: { blueprints: [] },
-    stats: { born: 0, promoted: 0, recycled: 0, assigned: 0, retired: 0 },
+    battle: { regions: {}, readyTick: 0, last: null },
+    stats: {
+      born: 0,
+      promoted: 0,
+      recycled: 0,
+      assigned: 0,
+      retired: 0,
+      battles: 0,
+      victories: 0,
+      friendlyFire: 0,
+    },
   };
 }

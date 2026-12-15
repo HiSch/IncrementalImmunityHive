@@ -6,25 +6,34 @@
  * every few seconds, like an attentive human, and use only player commands.
  */
 
-import { traitsOf } from '../src/core/breeding';
-import { canAfford, freeSlots, isMaxLevel, upgradeCost } from '../src/core/colony';
+import { highestWave, isUnlocked, regionProgress, unlockedRegions } from '../src/core/battle';
+import { breedingSeconds, traitsOf } from '../src/core/breeding';
+import { canAfford, freeSlots, isMaxLevel, membersIn, upgradeCost } from '../src/core/colony';
 import { applyCommand, type Command } from '../src/core/commands';
 import type { GameData, ResourceId } from '../src/core/data';
-import { type Antibody, type GameState, type Role } from '../src/core/state';
+import type { Antibody, GameState, Role } from '../src/core/state';
 import { advance } from '../src/core/tick';
 
 export type StrategyId = 'affinity' | 'balanced';
 
-/** How a strategy rates a cell as a parent. */
-const PARENT_SCORE: Record<StrategyId, (t: Record<string, number>) => number> = {
-  /** Only Affinity counts (the M2 balancing reference). */
-  affinity: (t) => t.AFF!,
-  /** Affinity first, but Proliferation and Stability also count. */
-  balanced: (t) => t.AFF! + 0.5 * t.PRO! + 0.25 * t.STB!,
-};
+/** How a strategy rates a cell as a parent; `family` is the enemy family of the current region. */
+const PARENT_SCORE: Record<StrategyId, (cell: Antibody, data: GameData, family: string) => number> =
+  {
+    /** Only Affinity counts (the M2 balancing reference). */
+    affinity: (cell, data) => numbers(cell, data).AFF!,
+    /** Affinity first, Proliferation and Stability also count, and the matching profile. */
+    balanced: (cell, data, family) => {
+      const t = numbers(cell, data);
+      const match = traitsOf(cell, data).TGT === family ? 1.3 : 1;
+      return (t.AFF! + 0.5 * t.PRO! + 0.25 * t.STB!) * match;
+    },
+  };
 
-/** Which role a cell suits best, in the order a player would fill slots. */
-const ROLE_ORDER: readonly Role[] = ['producer', 'supplier', 'defender'];
+/** The order a player fills slots: the squad first once battles matter, then the economy. */
+const ROLE_ORDER: readonly Role[] = ['defender', 'producer', 'supplier'];
+
+/** After a lost attempt at a new wave, the player farms cleared waves this long before retrying. */
+const RETRY_SECONDS = 180;
 
 /** Buildings the player buys, cheapest first, as long as resources allow. */
 const BUILD_ORDER = ['nutrientDucts', 'selectionChamber', 'signalLab', 'follicleBarracks'];
@@ -40,22 +49,35 @@ function run(state: GameState, command: Command, data: GameData): GameState {
 }
 
 /** One look at the game: decide on every offspring, then buy upgrades. */
-export function decide(state: GameState, data: GameData, strategy: StrategyId): GameState {
-  const score = PARENT_SCORE[strategy];
-  const chamber = [...state.breeding.chamber].sort(
-    (a, b) => score(numbers(b, data)) - score(numbers(a, data)),
-  );
+export function decide(
+  state: GameState,
+  data: GameData,
+  strategy: StrategyId,
+  memory: Memory = newMemory(),
+): GameState {
+  const region = currentRegion(state, data);
+  const score = (cell: Antibody) => PARENT_SCORE[strategy](cell, data, region.family);
+  const chamber = [...state.breeding.chamber].sort((a, b) => score(b) - score(a));
   const promoted = new Set<string>();
   let next = state;
   for (const cell of chamber) {
     const parent = next.breeding.pair[cell.lineage];
-    if (!promoted.has(cell.lineage) && score(numbers(cell, data)) > score(numbers(parent, data))) {
+    if (!promoted.has(cell.lineage) && score(cell) > score(parent)) {
       promoted.add(cell.lineage);
       next = run(next, { type: 'promote', cellId: cell.id }, data);
       continue;
     }
+    // A clearly stronger cell replaces the weakest defender.
+    if (freeSlots(next, data, 'defender') === 0) {
+      const weakest = [...membersIn(next, 'defender')].sort(
+        (a, b) => numbers(a.cell, data).AFF! - numbers(b.cell, data).AFF!,
+      )[0];
+      if (weakest && numbers(cell, data).AFF! > numbers(weakest.cell, data).AFF! * 1.15) {
+        next = run(next, { type: 'release', cellId: weakest.cell.id }, data);
+      }
+    }
     const role = ROLE_ORDER.find(
-      (r) => freeSlots(next, data, r) > 0 && (r !== 'supplier' || next.resources.cytokines < 50),
+      (r) => freeSlots(next, data, r) > 0 && (r !== 'supplier' || next.resources.cytokines < 200),
     );
     next = run(
       next,
@@ -67,8 +89,7 @@ export function decide(state: GameState, data: GameData, strategy: StrategyId): 
     bought = false;
     const options = data.colony.buildings
       .filter((b) => BUILD_ORDER.includes(b.id) && !isMaxLevel(next, b))
-      // Cytokines have few uses before battles arrive, so two supplier slots are enough.
-      .filter((b) => b.slot !== 'supplier' || (next.colony.buildings[b.id] ?? 0) < 2)
+      .filter((b) => isUnlocked(next, b.unlock))
       .map((b) => ({ b, cost: upgradeCost(next, b) }))
       .filter(({ cost }) => canAfford(next.resources, cost))
       .sort((x, y) => total(x.cost) - total(y.cost));
@@ -78,7 +99,63 @@ export function decide(state: GameState, data: GameData, strategy: StrategyId): 
       bought = true;
     }
   }
-  return next;
+  return fight(prime(next, data, region.family), data, memory);
+}
+
+/** The newest region the player has opened. */
+function currentRegion(state: GameState, data: GameData) {
+  const regions = unlockedRegions(state, data);
+  return regions[regions.length - 1]!;
+}
+
+/** Primes Thal towards the current enemy while the pair does not carry that profile yet. */
+function prime(state: GameState, data: GameData, family: string): GameState {
+  if (state.breeding.priming) return state;
+  const { B, T } = state.breeding.pair;
+  if (traitsOf(B, data).TGT === family && traitsOf(T, data).TGT === family) return state;
+  const result = applyCommand(state, { type: 'prime', family }, data);
+  return result.ok ? result.state : state;
+}
+
+/** What the player remembers between looks. */
+export interface Memory {
+  /** Tick of the last lost attempt at a new wave, per "region:wave". */
+  readonly lostAt: Map<string, number>;
+}
+
+export function newMemory(): Memory {
+  return { lostAt: new Map() };
+}
+
+/** Tries the next wave; after a recent loss there, farms the highest cleared wave instead. */
+function fight(state: GameState, data: GameData, memory: Memory): GameState {
+  if (state.tick < state.battle.readyTick || membersIn(state, 'defender').length === 0)
+    return state;
+  const region = currentRegion(state, data);
+  const next = highestWave(state, region);
+  const cleared = regionProgress(state, region.id).cleared;
+  const key = `${region.id}:${next}`;
+  const lost = memory.lostAt.get(key);
+  const recentLoss =
+    next > cleared &&
+    lost !== undefined &&
+    state.tick - lost < RETRY_SECONDS * data.breeding.tickRate;
+  if (recentLoss && cleared === 0) return state;
+  // While waiting to retry, farm a wave the squad beats comfortably.
+  const wave = recentLoss ? Math.max(1, cleared - 1) : next;
+  const result = applyCommand(state, { type: 'battle', region: region.id, wave }, data);
+  if (!result.ok) return state;
+  if (wave === next && result.state.battle.last?.outcome !== 'victory') {
+    memory.lostAt.set(key, state.tick);
+  }
+  return result.state;
+}
+
+function cheapestUpgrade(state: GameState, data: GameData): number {
+  const costs = data.colony.buildings
+    .filter((b) => !isMaxLevel(state, b) && isUnlocked(state, b.unlock))
+    .map((b) => upgradeCost(state, b).aminoAcids ?? 0);
+  return Math.max(1, Math.min(...costs));
 }
 
 function total(cost: Partial<Record<ResourceId, number>>): number {
@@ -95,6 +172,16 @@ export interface Snapshot {
   readonly members: number;
   readonly born: number;
   readonly buildings: Readonly<Record<string, number>>;
+  /** Waves cleared over all regions. */
+  readonly cleared: number;
+  readonly soma: number;
+  readonly antigens: number;
+  readonly friendlyFire: number;
+  readonly battles: number;
+  readonly victories: number;
+  /** Amino acids on hand divided by the cheapest unlocked upgrade: above ~2 means nothing to spend on. */
+  readonly aaPerUpgrade: number;
+  readonly breedSeconds: number;
 }
 
 export function snapshot(state: GameState, data: GameData): Snapshot {
@@ -110,6 +197,14 @@ export function snapshot(state: GameState, data: GameData): Snapshot {
     members: state.colony.members.length,
     born: state.stats.born,
     buildings: state.colony.buildings,
+    cleared: Object.values(state.battle.regions).reduce((sum, r) => sum + r.cleared, 0),
+    soma: state.soma,
+    antigens: Object.values(state.antigens).reduce((sum, n) => sum + n, 0),
+    friendlyFire: state.stats.friendlyFire,
+    battles: state.stats.battles,
+    victories: state.stats.victories,
+    aaPerUpgrade: state.resources.aminoAcids / cheapestUpgrade(state, data),
+    breedSeconds: breedingSeconds(state, data),
   };
 }
 
@@ -127,9 +222,10 @@ export function play(
   const step = Math.round((options.lookSeconds ?? 5) * data.breeding.tickRate);
   const end = initial.tick + Math.round(options.seconds * data.breeding.tickRate);
   let state = initial;
+  const memory = newMemory();
   while (state.tick < end) {
     state = advance(state, Math.min(step, end - state.tick), data);
-    state = decide(state, data, options.strategy);
+    state = decide(state, data, options.strategy, memory);
     options.observe?.(state);
   }
   return state;

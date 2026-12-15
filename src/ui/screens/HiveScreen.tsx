@@ -9,6 +9,7 @@ import {
   isChamberFull,
 } from '../../core/breeding';
 import type { GameController } from '../../app/game';
+import { isUnlocked } from '../../core/battle';
 import { freeSlots } from '../../core/colony';
 import type { GameData } from '../../core/data';
 import { LINEAGES, ROLES, type Antibody, type Role } from '../../core/state';
@@ -76,6 +77,8 @@ export function HiveScreen() {
           )}
         </p>
       </div>
+
+      <PrimingSection game={game} />
 
       <h3 id="chamber-heading">
         {t('hive.chamberHeading', {
@@ -176,11 +179,59 @@ function OffspringCard({
   );
 }
 
-/** The trait a role works with, if it has one yet (defenders wait for battles). */
-function roleTrait(role: Role, data: GameData): string | null {
+/** The main trait a role works with. */
+function roleTrait(role: Role, data: GameData): string {
   if (role === 'producer') return data.colony.producer.trait;
   if (role === 'supplier') return data.colony.supplier.trait;
-  return null;
+  return data.battle.traits.affinity;
+}
+
+/** Antigen samples from battles prime Thal towards a pathogen family. */
+function PrimingSection({ game }: { readonly game: GameController }) {
+  const { data, state } = game;
+  const p = data.battle.priming;
+  const { priming } = state.breeding;
+  const total = Object.values(state.antigens).reduce((sum, n) => sum + n, 0);
+  if (!isUnlocked(state, p.unlock)) {
+    return total > 0 ? (
+      <p class="muted small" data-testid="priming">
+        {t('priming.locked', { wave: p.unlock?.wave ?? 0 })}
+      </p>
+    ) : null;
+  }
+  return (
+    <section aria-labelledby="priming-heading" data-testid="priming">
+      <h3 id="priming-heading">{t('priming.heading')}</h3>
+      <p class="muted small">
+        {t('priming.text', {
+          cost: p.cost,
+          offspring: p.offspring,
+          chance: Math.round(p.flipChance * 100),
+        })}
+      </p>
+      {priming && (
+        <p class="notice small">
+          {t('priming.active', { family: t(`profile.${priming.family}`), left: priming.left })}
+        </p>
+      )}
+      <div class="actions">
+        {data.pathogens.families.map((f) => {
+          const have = state.antigens[f.id] ?? 0;
+          return (
+            <button
+              key={f.id}
+              type="button"
+              class="button small"
+              disabled={have < p.cost}
+              onClick={() => game.dispatch({ type: 'prime', family: f.id })}
+            >
+              {t('priming.button', { family: t(`profile.${f.id}`), have, cost: p.cost })}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
 }
 
 /** Assigning is a secondary choice, so the three role buttons fold away. */
@@ -206,15 +257,13 @@ function AssignMenu({ game, cell }: { readonly game: GameController; readonly ce
               onClick={() => game.dispatch({ type: 'assign', cellId: cell.id, role })}
             >
               {t('hive.assign', { role: roleName, free })}
-              {trait && (
-                <span class="small muted-inline">
-                  {' · '}
-                  {t('hive.assignUses', {
-                    trait: t(`trait.${trait}.short`),
-                    value: formatValue(traits[trait] as number),
-                  })}
-                </span>
-              )}
+              <span class="small muted-inline">
+                {' · '}
+                {t('hive.assignUses', {
+                  trait: t(`trait.${trait}.short`),
+                  value: formatValue(traits[trait] as number),
+                })}
+              </span>
             </button>
           );
         })}
