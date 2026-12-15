@@ -21,6 +21,8 @@ export interface TraitDelta {
   /** Difference of the shown values (offspring − parent). */
   readonly delta: number;
   readonly cmp: -1 | 0 | 1;
+  /** Smallest value the relative change is measured against. */
+  readonly floor: number;
 }
 
 export interface Comparison {
@@ -32,6 +34,12 @@ export interface Comparison {
   readonly verdict: Verdict;
 }
 
+/**
+ * Smallest parent value a change is measured against. Additive traits (the
+ * combat specials) start near 0, so a step from 0 to 1 must not count as +100 %.
+ */
+const ADDITIVE_FLOOR = 10;
+
 /** Compares a cell with a parent over the visible numeric traits. */
 export function compareCells(cell: Antibody, parent: Antibody, data: GameData): Comparison {
   const mine = traitsOf(cell, data);
@@ -42,14 +50,15 @@ export function compareCells(cell: Antibody, parent: Antibody, data: GameData): 
       const value = mine[tr.id] as number;
       const other = theirs[tr.id] as number;
       const delta = Number(formatValue(value)) - Number(formatValue(other));
-      return { id: tr.id, value, parent: other, delta, cmp: compareShown(value, other) };
+      const floor = tr.kind === 'numeric' && tr.expression === 'additive' ? ADDITIVE_FLOOR : 1;
+      return { id: tr.id, value, parent: other, delta, cmp: compareShown(value, other), floor };
     });
   const ups = traits.filter((d) => d.cmp > 0).length;
   const downs = traits.filter((d) => d.cmp < 0).length;
   const score =
     traits.length === 0
       ? 0
-      : traits.reduce((sum, d) => sum + d.delta / Math.max(1, Math.abs(d.parent)), 0) /
+      : traits.reduce((sum, d) => sum + d.delta / Math.max(d.floor, Math.abs(d.parent)), 0) /
         traits.length;
   const verdict: Verdict =
     ups > 0 && downs === 0

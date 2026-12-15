@@ -18,7 +18,8 @@ describe('breeding', () => {
 
   it('breeds the first offspring after about 21 seconds with the founders', () => {
     const state = createGame(1, DATA);
-    expect(breedingSeconds(state, DATA)).toBeCloseTo(21.43, 2);
+    // 25 s × √(20 / 28)
+    expect(breedingSeconds(state, DATA)).toBeCloseTo(21.13, 2);
     const ticks = breedingTicks(state, DATA);
     expect(advance(state, ticks - 1, DATA).breeding.chamber).toHaveLength(0);
     const after = advance(state, ticks, DATA);
@@ -93,7 +94,8 @@ describe('breeding', () => {
       },
     } as typeof state;
     expect(traitsOf(fast.breeding.pair.B, DATA).PRO).toBe(40);
-    expect(breedingSeconds(fast, DATA)).toBeCloseTo(10, 5);
+    // PRO 40 only speeds breeding up by a third (M3 balancing: it was more than half).
+    expect(breedingSeconds(fast, DATA)).toBeCloseTo(25 * Math.sqrt(20 / 60), 5);
     const huge = {
       ...fast,
       breeding: {

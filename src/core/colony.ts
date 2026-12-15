@@ -10,7 +10,7 @@
 
 import { traitsOf } from './breeding';
 import type { Amounts, BuildingData, GameData, ResourceId, SlotKind } from './data';
-import type { Antibody, GameState, Member, Resources, Role } from './state';
+import type { Antibody, GameState, Member, MemoryCell, Resources, Role } from './state';
 
 export function building(data: GameData, slot: SlotKind): BuildingData {
   return data.colony.buildings.find((b) => b.slot === slot)!;
@@ -63,10 +63,10 @@ function numericTrait(cell: Antibody, data: GameData, id: string): number {
   return Math.max(0, traitsOf(cell, data)[id] as number);
 }
 
-/** Producer output per second: baseRate × (1 + trait / reference). */
+/** Producer output per second: baseRate × (1 + trait / reference)^exponent. */
 export function producerRate(cell: Antibody, data: GameData): number {
   const p = data.colony.producer;
-  return p.baseRate * (1 + numericTrait(cell, data, p.trait) / p.reference);
+  return p.baseRate * (1 + numericTrait(cell, data, p.trait) / p.reference) ** p.exponent;
 }
 
 /** Seconds per supplier conversion: baseSeconds × reference / (reference + trait). */
@@ -115,6 +115,8 @@ export function colonySystem(state: GameState, data: GameData, dt: number): Game
   const end = state.tick + dt;
   const resources: Record<ResourceId, number> = { ...state.resources };
   const kept: Member[] = [];
+  const memory: MemoryCell[] = [...state.colony.memory];
+  const veteran = data.battle.memory;
   let retired = 0;
 
   // Producers first, so suppliers can use what was produced in the same step.
@@ -142,6 +144,10 @@ export function colonySystem(state: GameState, data: GameData, dt: number): Game
     }
     if (m.retiresTick <= end) {
       retired += 1;
+      // Veteran defenders live on as memory cells.
+      if (m.role === 'defender' && m.wins >= veteran.winsNeeded && memory.length < veteran.max) {
+        memory.push({ id: m.cell.id, families: m.fought, retiredTick: m.retiresTick });
+      }
     } else {
       kept.push(next);
     }
@@ -150,7 +156,11 @@ export function colonySystem(state: GameState, data: GameData, dt: number): Game
   return {
     ...state,
     resources,
-    colony: { ...state.colony, members: kept },
+    colony: {
+      ...state.colony,
+      members: kept,
+      memory: memory.length === state.colony.memory.length ? state.colony.memory : memory,
+    },
     stats: retired ? { ...state.stats, retired: state.stats.retired + retired } : state.stats,
   };
 }

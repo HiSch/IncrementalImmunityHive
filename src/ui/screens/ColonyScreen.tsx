@@ -19,6 +19,7 @@ import { formatDuration, formatValue } from '../format';
 import { t } from '../i18n';
 import { useGame } from '../useGame';
 import { traitsOf } from '../../core/breeding';
+import { isUnlocked } from '../../core/battle';
 
 /** The trait each role reads, shown next to the cell. */
 const KEY_TRAIT: Record<Role, readonly string[]> = {
@@ -48,7 +49,10 @@ function MemberCard({ member }: { member: Member }) {
             output: supplier.output.amount,
             time: formatDuration(supplierSeconds(cell, data)),
           })
-        : t('colony.output.defender');
+        : t('colony.output.defender', {
+            isotype: member.isotype ?? data.battle.isotypes[0]!.id,
+            wins: member.wins,
+          });
   const left = (member.retiresTick - state.tick) / data.breeding.tickRate;
   const release = data.colony.releaseAminoAcids;
   return (
@@ -127,6 +131,7 @@ function Chambers() {
           const level = state.colony.buildings[b.id] ?? 0;
           const cost = upgradeCost(state, b);
           const max = isMaxLevel(state, b);
+          const locked = !isUnlocked(state, b.unlock);
           const name = t(`building.${b.id}.name`);
           return (
             <li key={b.id} class="card" data-testid="building" data-building-id={b.id}>
@@ -144,6 +149,13 @@ function Chambers() {
               <div class="actions">
                 {max ? (
                   <span class="tag">{t('chambers.max')}</span>
+                ) : locked && b.unlock ? (
+                  <span class="muted small">
+                    {t('chambers.locked', {
+                      wave: b.unlock.wave,
+                      region: t(`region.${b.unlock.region}.name`),
+                    })}
+                  </span>
                 ) : (
                   <button
                     type="button"

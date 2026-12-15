@@ -9,8 +9,18 @@ import { DATA, rawData } from './helpers';
 const messages = en as Record<string, string>;
 
 describe('game data', () => {
-  it('ships the six M2 traits from the game design document', () => {
-    expect(DATA.traits.map((t) => t.id)).toEqual(['AFF', 'STB', 'PRO', 'LIF', 'TGT', 'TOL']);
+  it('ships the nine traits from the game design document', () => {
+    expect(DATA.traits.map((t) => t.id)).toEqual([
+      'AFF',
+      'STB',
+      'PRO',
+      'LIF',
+      'TGT',
+      'TOL',
+      'NEU',
+      'TAG',
+      'CMP',
+    ]);
     expect(DATA.traits.find((t) => t.id === 'TOL')?.visible).toBe(false);
   });
 
@@ -27,30 +37,30 @@ describe('game data', () => {
   it('rejects unknown properties', () => {
     const raw = rawData();
     raw.traits.traits[0]!.colour = 'red';
-    expect(() => parseGameData(raw.traits, raw.breeding, raw.colony)).toThrow(DataError);
+    expect(() => parseGameData(raw)).toThrow(DataError);
   });
 
   it('rejects a chance above 1', () => {
     const raw = rawData();
     (raw.traits.traits[0]!.mutation as { drift: { chance: number } }).drift.chance = 1.5;
-    expect(() => parseGameData(raw.traits, raw.breeding, raw.colony)).toThrow(/chance/);
+    expect(() => parseGameData(raw)).toThrow(/chance/);
   });
 
   it('rejects a founder without an allele for every trait', () => {
     const raw = rawData();
     delete (raw.breeding.founders as { B: Record<string, unknown> }).B.AFF;
-    expect(() => parseGameData(raw.traits, raw.breeding, raw.colony)).toThrow(/founders\.B\.AFF/);
+    expect(() => parseGameData(raw)).toThrow(/founders\.B\.AFF/);
   });
 
   it('rejects an unknown founder profile', () => {
     const raw = rawData();
     (raw.breeding.founders as { T: Record<string, unknown> }).T.TGT = ['generalist', 'fungal'];
-    expect(() => parseGameData(raw.traits, raw.breeding, raw.colony)).toThrow(/fungal/);
+    expect(() => parseGameData(raw)).toThrow(/fungal/);
   });
 
   it('rejects duplicate trait ids', () => {
     const raw = rawData();
     raw.traits.traits.push(structuredClone(raw.traits.traits[0]!));
-    expect(() => parseGameData(raw.traits, raw.breeding, raw.colony)).toThrow(/duplicate/);
+    expect(() => parseGameData(raw)).toThrow(/duplicate/);
   });
 });

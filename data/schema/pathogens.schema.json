@@ -1,0 +1,308 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pathogens.schema.json",
+  "title": "Pathogen families and regions",
+  "description": "Checked by src/core/data.ts at startup and in the unit tests.",
+  "type": "object",
+  "required": ["families", "regions"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "families": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "maxCountFactor"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A specialist target profile."
+          },
+          "hiding": {
+            "type": "object",
+            "required": ["exposedSeconds", "hiddenSeconds", "copyChance"],
+            "properties": {
+              "exposedSeconds": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "hiddenSeconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "copyChance": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "splitting": {
+            "type": "object",
+            "required": ["seconds", "above"],
+            "properties": {
+              "seconds": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "above": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "hitsAll": {
+            "type": "boolean"
+          },
+          "maxCountFactor": {
+            "type": "number",
+            "minimum": 1
+          },
+          "drift": {
+            "type": "object",
+            "required": ["everyWaves", "damageFactor"],
+            "properties": {
+              "everyWaves": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "damageFactor": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "adaptation": {
+            "type": "object",
+            "required": ["perWave", "max"],
+            "properties": {
+              "perWave": {
+                "type": "number",
+                "minimum": 0
+              },
+              "max": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "regions": {
+      "type": "array",
+      "minItems": 1,
+      "description": "In campaign order; the first one is open from the start.",
+      "items": {
+        "type": "object",
+        "required": ["id", "family", "waves", "scaling", "mucosal", "count", "enemy", "boss"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z]*$"
+          },
+          "family": {
+            "type": "string"
+          },
+          "waves": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "scaling": {
+            "type": "object",
+            "required": ["hp", "damage"],
+            "properties": {
+              "hp": {
+                "type": "number",
+                "minimum": 1
+              },
+              "damage": {
+                "type": "number",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false,
+            "description": "Wave n: base × factor^(n − 1)."
+          },
+          "mucosal": {
+            "type": "boolean"
+          },
+          "unlock": {
+            "type": "object",
+            "required": ["region", "wave"],
+            "properties": {
+              "region": {
+                "type": "string"
+              },
+              "wave": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "count": {
+            "type": "object",
+            "required": ["base", "perWaves"],
+            "properties": {
+              "base": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "perWaves": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false,
+            "description": "Enemies in wave n: base + floor(n / perWaves)."
+          },
+          "enemy": {
+            "type": "object",
+            "required": ["id", "hp", "damage", "attackSeconds"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][A-Za-z]*$"
+              },
+              "hp": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "damage": {
+                "type": "number",
+                "minimum": 0
+              },
+              "attackSeconds": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "armour": {
+                "type": "number",
+                "minimum": 0
+              },
+              "armourPerWave": {
+                "type": "number",
+                "minimum": 0
+              },
+              "resistance": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMaximum": 1
+              },
+              "resistanceDropPerProfile": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "guardian": {
+            "type": "object",
+            "required": ["every", "escorts", "enemy"],
+            "properties": {
+              "every": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "escorts": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "enemy": {
+                "type": "object",
+                "required": ["id", "hp", "damage", "attackSeconds"],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][A-Za-z]*$"
+                  },
+                  "hp": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "damage": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "attackSeconds": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "armour": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "armourPerWave": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "resistance": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMaximum": 1
+                  },
+                  "resistanceDropPerProfile": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "boss": {
+            "type": "object",
+            "required": ["id", "hp", "damage", "attackSeconds"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][A-Za-z]*$"
+              },
+              "hp": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "damage": {
+                "type": "number",
+                "minimum": 0
+              },
+              "attackSeconds": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "armour": {
+                "type": "number",
+                "minimum": 0
+              },
+              "armourPerWave": {
+                "type": "number",
+                "minimum": 0
+              },
+              "resistance": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMaximum": 1
+              },
+              "resistanceDropPerProfile": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

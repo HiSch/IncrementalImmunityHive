@@ -558,3 +558,93 @@ details > summary {
 .offspring .actions .assign[open] {
   flex-basis: 100%;
 }
+
+/* Battle screen */
+.select {
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  max-width: 100%;
+}
+
+.wave-picker {
+  align-items: center;
+}
+
+.wave-picker .button {
+  min-width: 44px;
+}
+
+.hp-list {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+}
+
+.hp-row {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 9rem) 1fr minmax(3.5rem, auto);
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.hp-row.down {
+  opacity: 0.6;
+}
+
+.hp-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hp-bar {
+  display: block;
+  height: 0.6rem;
+  border-radius: 0.3rem;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.hp-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--good);
+}
+
+.hp-bar.enemy > span {
+  background: var(--bad);
+}
+
+.hp-value {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.battle-log {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.log-bad {
+  color: var(--bad);
+}
+
+.log-good {
+  color: var(--good);
+}
+
+.resource.soma.low {
+  color: #ffb4a8;
+}

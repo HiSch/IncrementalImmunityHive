@@ -7,7 +7,7 @@ import { applyCommand, type Command } from '../../src/core/commands';
 import { settleAway } from '../../src/core/offline';
 import { createGame, type GameState } from '../../src/core/state';
 import { advance, project } from '../../src/core/tick';
-import { DATA } from './helpers';
+import { DATA, withProgress } from './helpers';
 
 const HOUR = 3600 * DATA.breeding.tickRate;
 
@@ -20,7 +20,7 @@ function run(state: GameState, command: Command): GameState {
 /** A small working colony: two producers, one supplier, a bigger chamber. */
 function colony(): GameState {
   let state = createGame(31, DATA);
-  state = { ...state, resources: { aminoAcids: 500, cytokines: 0 } };
+  state = withProgress({ ...state, resources: { aminoAcids: 500, cytokines: 0 } });
   state = run(state, { type: 'upgrade', buildingId: 'signalLab' });
   state = run(state, { type: 'upgrade', buildingId: 'selectionChamber' });
   state = advance(state, breedingTicks(state, DATA) * 3, DATA);

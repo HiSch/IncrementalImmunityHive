@@ -9,10 +9,17 @@ import { DATA } from './helpers';
 
 function cell(id: string, values: Record<string, number>, lineage: Lineage = 'B'): Antibody {
   const founder = Object.fromEntries(
-    Object.entries({ AFF: 10, STB: 10, PRO: 10, LIF: 40, TOL: 80, ...values }).map(([k, v]) => [
-      k,
-      [v, v],
-    ]),
+    Object.entries({
+      AFF: 10,
+      STB: 10,
+      PRO: 10,
+      LIF: 40,
+      TOL: 80,
+      NEU: 0,
+      TAG: 0,
+      CMP: 0,
+      ...values,
+    }).map(([k, v]) => [k, [v, v]]),
   );
   return {
     id,
@@ -35,7 +42,13 @@ describe('compareCells', () => {
     expect(result.ups).toBe(1);
     expect(result.downs).toBe(0);
     expect(result.traits.find((d) => d.id === 'AFF')?.delta).toBe(1);
-    expect(result.score).toBeCloseTo(0.1 / 4);
+    expect(result.score).toBeCloseTo(0.1 / 7);
+  });
+
+  it('weighs small combat traits against a floor, so 0 → 1 is not +100 %', () => {
+    const result = compareCells(cell('B-0003', { NEU: 0.5 }), parent, DATA);
+    expect(result.verdict).toBe('better');
+    expect(result.score).toBeCloseTo(1 / 10 / 7);
   });
 
   it('calls it weaker when it only loses', () => {
@@ -45,7 +58,7 @@ describe('compareCells', () => {
   it('calls it mixed when it gains and loses', () => {
     const result = compareCells(cell('B-0003', { AFF: 12, LIF: 30 }), parent, DATA);
     expect(result.verdict).toBe('mixed');
-    expect(result.score).toBeCloseTo((0.2 - 0.25) / 4);
+    expect(result.score).toBeCloseTo((0.2 - 0.25) / 7);
   });
 
   it('calls it the same when the shown values match, ignoring hidden traits', () => {

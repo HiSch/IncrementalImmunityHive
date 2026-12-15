@@ -6,31 +6,62 @@
   "type": "object",
   "required": ["tickRate", "interval", "recycleAminoAcids", "toleranceCost", "save", "founders"],
   "properties": {
-    "$schema": { "type": "string" },
-    "tickRate": { "type": "integer", "minimum": 1 },
+    "$schema": {
+      "type": "string"
+    },
+    "tickRate": {
+      "type": "integer",
+      "minimum": 1
+    },
     "interval": {
       "type": "object",
-      "required": ["trait", "baseSeconds", "proReference", "minSeconds"],
+      "required": ["trait", "baseSeconds", "proReference", "exponent", "minSeconds"],
       "properties": {
         "trait": {
           "type": "string",
           "description": "Numeric trait of the breeding pair that speeds up breeding."
         },
-        "baseSeconds": { "type": "number", "exclusiveMinimum": 0 },
-        "proReference": { "type": "number", "exclusiveMinimum": 0 },
-        "minSeconds": { "type": "number", "exclusiveMinimum": 0 }
+        "baseSeconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "proReference": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "minSeconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "exponent": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Interval = baseSeconds × (proReference / (proReference + trait))^exponent."
+        }
       },
       "additionalProperties": false
     },
-    "recycleAminoAcids": { "type": "number", "minimum": 0 },
+    "recycleAminoAcids": {
+      "type": "number",
+      "minimum": 0
+    },
     "toleranceCost": {
       "type": "object",
       "required": ["trait", "amount"],
       "properties": {
-        "trait": { "type": "string" },
+        "trait": {
+          "type": "string"
+        },
         "amount": {
           "type": "array",
-          "prefixItems": [{ "type": "number" }, { "type": "number" }],
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
           "minItems": 2,
           "maxItems": 2
         }
@@ -41,7 +72,10 @@
       "type": "object",
       "required": ["autosaveSeconds", "exactSeconds", "offlineCapSeconds", "projectionStepSeconds"],
       "properties": {
-        "autosaveSeconds": { "type": "number", "exclusiveMinimum": 0 },
+        "autosaveSeconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
         "exactSeconds": {
           "type": "number",
           "minimum": 0,
@@ -64,8 +98,12 @@
       "type": "object",
       "required": ["B", "T"],
       "properties": {
-        "B": { "$ref": "#/$defs/genome" },
-        "T": { "$ref": "#/$defs/genome" }
+        "B": {
+          "$ref": "#/$defs/genome"
+        },
+        "T": {
+          "$ref": "#/$defs/genome"
+        }
       },
       "additionalProperties": false
     }
@@ -79,7 +117,9 @@
         "type": "array",
         "minItems": 2,
         "maxItems": 2,
-        "items": { "type": ["number", "string"] }
+        "items": {
+          "type": ["number", "string"]
+        }
       }
     }
   }

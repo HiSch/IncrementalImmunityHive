@@ -54,6 +54,8 @@ export interface BreedingData {
     readonly trait: string;
     readonly baseSeconds: number;
     readonly proReference: number;
+    /** Curve of the speed-up: 1 is linear in the trait, lower values flatten it. */
+    readonly exponent: number;
     readonly minSeconds: number;
   };
   readonly recycleAminoAcids: number;
@@ -88,6 +90,8 @@ export interface BuildingData {
   /** Cost of the first upgrade; the next level costs cost × factor^level. */
   readonly cost: Amounts;
   readonly factor: number;
+  /** Upgrades can only be bought once this battle progress is reached. */
+  readonly unlock?: Unlock;
 }
 
 export interface ColonyData {
@@ -96,6 +100,8 @@ export interface ColonyData {
     readonly resource: ResourceId;
     readonly baseRate: number;
     readonly reference: number;
+    /** Curve of the trait bonus: 1 is linear, lower values flatten it. */
+    readonly exponent: number;
   };
   readonly supplier: {
     readonly trait: string;
@@ -110,10 +116,156 @@ export interface ColonyData {
   readonly buildings: readonly BuildingData[];
 }
 
+/** A condition on battle progress: `wave` of `region` has been cleared. */
+export interface Unlock {
+  readonly region: string;
+  readonly wave: number;
+}
+
+export interface IsotypeData {
+  readonly id: string;
+  readonly damage: number;
+  readonly hp: number;
+  readonly attackSeconds: number;
+  /** Enemies hit per attack. */
+  readonly targets: number;
+  /** Cost of switching a defender to this isotype. */
+  readonly cost: Amounts;
+  readonly unlock?: Unlock;
+  /** Damage factor in mucosal regions. */
+  readonly mucosalBonus?: number;
+  /** Share of the enemy armour that still counts. */
+  readonly armourFactor?: number;
+  /** Added to the tolerance for the friendly-fire check. */
+  readonly toleranceOffset?: number;
+}
+
+export interface BattleData {
+  readonly timeLimitSeconds: number;
+  /** Pause after a battle before the squad can fight again. */
+  readonly recoverySeconds: number;
+  readonly hpPerStability: number;
+  /** Which genes the battle reads. */
+  readonly traits: {
+    readonly affinity: string;
+    readonly stability: string;
+    readonly profile: string;
+    readonly tolerance: string;
+    readonly neutralization: string;
+    readonly tagging: string;
+    readonly complement: string;
+  };
+  readonly profileFactor: {
+    readonly match: number;
+    readonly neutral: number;
+    readonly other: number;
+  };
+  readonly isotypes: readonly IsotypeData[];
+  readonly specials: {
+    readonly neutralization: { readonly reference: number; readonly bossDamage: number };
+    readonly tagging: {
+      readonly reference: number;
+      readonly seconds: number;
+      readonly bonus: number;
+    };
+    readonly complement: { readonly reference: number; readonly share: number };
+  };
+  readonly friendlyFire: {
+    readonly threshold: number;
+    readonly divisor: number;
+    readonly somaLoss: number;
+  };
+  readonly exhaustionLifespanLoss: number;
+  readonly soma: {
+    readonly start: number;
+    readonly max: number;
+    readonly regenPerMinute: number;
+    readonly lossPerDefeat: number;
+  };
+  readonly rewards: {
+    readonly aminoAcids: number;
+    readonly factor: number;
+    readonly antigens: number;
+    readonly guardianAntigens: number;
+    readonly bossAntigens: number;
+  };
+  readonly memory: {
+    readonly winsNeeded: number;
+    readonly max: number;
+    readonly damageBonus: number;
+  };
+  readonly priming: {
+    readonly cost: number;
+    readonly offspring: number;
+    readonly flipChance: number;
+    readonly unlock?: Unlock;
+  };
+}
+
+export interface EnemyData {
+  readonly id: string;
+  readonly hp: number;
+  readonly damage: number;
+  readonly attackSeconds: number;
+  readonly armour?: number;
+  /** Extra armour per wave after the first. */
+  readonly armourPerWave?: number;
+  /** Resistance against every profile (bosses). */
+  readonly resistance?: number;
+  /** Resistance lost for each different target profile in the squad. */
+  readonly resistanceDropPerProfile?: number;
+}
+
+export interface FamilyData {
+  /** Same id as the target profile that is strong against it. */
+  readonly id: string;
+  /** Viruses: exposed and hidden phases; a hidden virion may copy itself. */
+  readonly hiding?: {
+    readonly exposedSeconds: number;
+    readonly hiddenSeconds: number;
+    readonly copyChance: number;
+  };
+  /** Bacteria: every `seconds`, each one above `above` of its HP splits. */
+  readonly splitting?: { readonly seconds: number; readonly above: number };
+  /** Parasites: every attack hits the whole squad. */
+  readonly hitsAll?: boolean;
+  /** Copies and splits stop at this multiple of the starting count. */
+  readonly maxCountFactor: number;
+  /** Antigenic drift: every `everyWaves` first clears, older defenders deal less damage. */
+  readonly drift?: { readonly everyWaves: number; readonly damageFactor: number };
+  /** Resistance gained per cleared wave against the profile that dealt the most damage. */
+  readonly adaptation?: { readonly perWave: number; readonly max: number };
+}
+
+export interface RegionData {
+  readonly id: string;
+  readonly family: string;
+  readonly waves: number;
+  /** Per wave, enemy HP and damage grow by these factors. */
+  readonly scaling: { readonly hp: number; readonly damage: number };
+  readonly mucosal: boolean;
+  readonly unlock?: Unlock;
+  readonly count: { readonly base: number; readonly perWaves: number };
+  readonly enemy: EnemyData;
+  readonly guardian?: {
+    readonly every: number;
+    readonly escorts: number;
+    readonly enemy: EnemyData;
+  };
+  readonly boss: EnemyData;
+}
+
+export interface PathogenData {
+  readonly families: readonly FamilyData[];
+  readonly regions: readonly RegionData[];
+}
+
 export interface GameData {
   readonly traits: readonly Trait[];
   readonly breeding: BreedingData;
   readonly colony: ColonyData;
+  readonly battle: BattleData;
+  readonly pathogens: PathogenData;
 }
 
 export class DataError extends Error {}
@@ -326,7 +478,11 @@ export function parseBreeding(value: Json, traits: readonly Trait[]): BreedingDa
     return n;
   };
   const interval = obj(o.interval, `${p}.interval`);
-  onlyKeys(interval, ['trait', 'baseSeconds', 'proReference', 'minSeconds'], `${p}.interval`);
+  onlyKeys(
+    interval,
+    ['trait', 'baseSeconds', 'proReference', 'exponent', 'minSeconds'],
+    `${p}.interval`,
+  );
   const speedTrait = traits.find((t) => t.id === interval.trait);
   if (!speedTrait || speedTrait.kind !== 'numeric')
     fail(`${p}.interval.trait`, 'numeric trait id expected');
@@ -353,6 +509,7 @@ export function parseBreeding(value: Json, traits: readonly Trait[]): BreedingDa
       trait: interval.trait as string,
       baseSeconds: positive(interval.baseSeconds, `${p}.interval.baseSeconds`),
       proReference: positive(interval.proReference, `${p}.interval.proReference`),
+      exponent: positive(interval.exponent, `${p}.interval.exponent`),
       minSeconds: positive(interval.minSeconds, `${p}.interval.minSeconds`),
     },
     recycleAminoAcids: recycle,
@@ -403,18 +560,30 @@ function wholeNonNegative(value: Json, path: string): number {
   return n;
 }
 
+function unlock(value: Json, path: string): Unlock {
+  const o = obj(value, path);
+  onlyKeys(o, ['region', 'wave'], path);
+  if (typeof o.region !== 'string') fail(`${path}.region`, 'region id expected');
+  return { region: o.region, wave: wholeNonNegative(o.wave, `${path}.wave`) };
+}
+
+function costs(value: Json, path: string): Amounts {
+  const o = obj(value, path);
+  const cost: Partial<Record<ResourceId, number>> = {};
+  for (const [key, v] of Object.entries(o)) {
+    cost[resourceId(key, `${path}.${key}`)] = nonNegative(v, `${path}.${key}`);
+  }
+  return cost;
+}
+
 function building(value: Json, path: string): BuildingData {
   const o = obj(value, path);
-  onlyKeys(o, ['id', 'slot', 'start', 'max', 'cost', 'factor'], path);
+  onlyKeys(o, ['id', 'slot', 'start', 'max', 'cost', 'factor', 'unlock'], path);
   if (typeof o.id !== 'string' || !/^[a-z][A-Za-z]*$/.test(o.id))
     fail(`${path}.id`, 'camelCase id expected');
   if (!(SLOT_KINDS as readonly Json[]).includes(o.slot))
     fail(`${path}.slot`, `one of ${SLOT_KINDS.join(', ')} expected`);
-  const costs = obj(o.cost, `${path}.cost`);
-  const cost: Partial<Record<ResourceId, number>> = {};
-  for (const [key, v] of Object.entries(costs)) {
-    cost[resourceId(key, `${path}.cost.${key}`)] = nonNegative(v, `${path}.cost.${key}`);
-  }
+  const cost = costs(o.cost, `${path}.cost`);
   if (Object.keys(cost).length === 0) fail(`${path}.cost`, 'at least one resource expected');
   const factor = num(o.factor, `${path}.factor`);
   if (factor < 1) fail(`${path}.factor`, 'must be at least 1');
@@ -426,6 +595,7 @@ function building(value: Json, path: string): BuildingData {
     ...(o.max === undefined ? {} : { max: wholeNonNegative(o.max, `${path}.max`) }),
     cost,
     factor,
+    ...(o.unlock === undefined ? {} : { unlock: unlock(o.unlock, `${path}.unlock`) }),
   };
   if (result.max !== undefined && result.max < start) fail(`${path}.max`, 'below start');
   return result;
@@ -448,7 +618,7 @@ export function parseColony(value: Json, traits: readonly Trait[]): ColonyData {
     p,
   );
   const producer = obj(o.producer, `${p}.producer`);
-  onlyKeys(producer, ['trait', 'resource', 'baseRate', 'reference'], `${p}.producer`);
+  onlyKeys(producer, ['trait', 'resource', 'baseRate', 'reference', 'exponent'], `${p}.producer`);
   const supplier = obj(o.supplier, `${p}.supplier`);
   onlyKeys(supplier, ['trait', 'input', 'output', 'baseSeconds', 'reference'], `${p}.supplier`);
   const lifespan = obj(o.lifespan, `${p}.lifespan`);
@@ -470,6 +640,7 @@ export function parseColony(value: Json, traits: readonly Trait[]): ColonyData {
       resource: resourceId(producer.resource, `${p}.producer.resource`),
       baseRate: nonNegative(producer.baseRate, `${p}.producer.baseRate`),
       reference: positiveNum(producer.reference, `${p}.producer.reference`),
+      exponent: positiveNum(producer.exponent, `${p}.producer.exponent`),
     },
     supplier: {
       trait: numericTraitId(supplier.trait, `${p}.supplier.trait`, traits),
@@ -488,11 +659,333 @@ export function parseColony(value: Json, traits: readonly Trait[]): ColonyData {
   };
 }
 
-export function parseGameData(traitsJson: Json, breedingJson: Json, colonyJson: Json): GameData {
-  const traits = parseTraits(traitsJson);
+/**
+ * Reads an object whose properties are all numbers: `required` must be present,
+ * `optional` may be; any other property is an error.
+ */
+function numbers<R extends string, O extends string = never>(
+  value: Json,
+  path: string,
+  required: readonly R[],
+  optional: readonly O[] = [],
+  check: (n: Json, path: string) => number = nonNegative,
+  /** Further properties that the caller reads itself. */
+  allow: readonly string[] = [],
+): Record<R, number> & Partial<Record<O, number>> {
+  const o = obj(value, path);
+  onlyKeys(o, [...required, ...optional, ...allow], path);
+  const out: Record<string, number> = {};
+  for (const key of required) out[key] = check(o[key], `${path}.${key}`);
+  for (const key of optional) if (o[key] !== undefined) out[key] = check(o[key], `${path}.${key}`);
+  return out as Record<R, number> & Partial<Record<O, number>>;
+}
+
+function isotype(value: Json, path: string): IsotypeData {
+  const o = obj(value, path);
+  onlyKeys(
+    o,
+    [
+      'id',
+      'damage',
+      'hp',
+      'attackSeconds',
+      'targets',
+      'cost',
+      'unlock',
+      'mucosalBonus',
+      'armourFactor',
+      'toleranceOffset',
+    ],
+    path,
+  );
+  if (typeof o.id !== 'string' || !/^Ig[A-Z]$/.test(o.id))
+    fail(`${path}.id`, 'isotype id expected');
+  const targets = wholeNonNegative(o.targets, `${path}.targets`);
+  if (targets < 1) fail(`${path}.targets`, 'at least 1 expected');
   return {
-    traits,
-    breeding: parseBreeding(breedingJson, traits),
-    colony: parseColony(colonyJson, traits),
+    id: o.id,
+    damage: positiveNum(o.damage, `${path}.damage`),
+    hp: positiveNum(o.hp, `${path}.hp`),
+    attackSeconds: positiveNum(o.attackSeconds, `${path}.attackSeconds`),
+    targets,
+    cost: costs(o.cost, `${path}.cost`),
+    ...(o.unlock === undefined ? {} : { unlock: unlock(o.unlock, `${path}.unlock`) }),
+    ...(o.mucosalBonus === undefined
+      ? {}
+      : { mucosalBonus: positiveNum(o.mucosalBonus, `${path}.mucosalBonus`) }),
+    ...(o.armourFactor === undefined
+      ? {}
+      : { armourFactor: nonNegative(o.armourFactor, `${path}.armourFactor`) }),
+    ...(o.toleranceOffset === undefined
+      ? {}
+      : { toleranceOffset: num(o.toleranceOffset, `${path}.toleranceOffset`) }),
   };
+}
+
+export function parseBattle(value: Json, traits: readonly Trait[]): BattleData {
+  const p = 'battle.json';
+  const o = obj(value, p);
+  onlyKeys(
+    o,
+    [
+      '$schema',
+      'timeLimitSeconds',
+      'recoverySeconds',
+      'hpPerStability',
+      'traits',
+      'profileFactor',
+      'isotypes',
+      'specials',
+      'friendlyFire',
+      'exhaustionLifespanLoss',
+      'soma',
+      'rewards',
+      'memory',
+      'priming',
+    ],
+    p,
+  );
+  const tr = obj(o.traits, `${p}.traits`);
+  const keys = [
+    'affinity',
+    'stability',
+    'profile',
+    'tolerance',
+    'neutralization',
+    'tagging',
+    'complement',
+  ] as const;
+  onlyKeys(tr, keys, `${p}.traits`);
+  const traitMap: Record<string, string> = {};
+  for (const key of keys) {
+    const found = traits.find((t) => t.id === tr[key]);
+    if (!found) fail(`${p}.traits.${key}`, 'trait id expected');
+    if ((key === 'profile') !== (found.kind === 'profile'))
+      fail(`${p}.traits.${key}`, 'wrong kind of trait');
+    traitMap[key] = found.id;
+  }
+  if (!Array.isArray(o.isotypes) || o.isotypes.length === 0)
+    fail(`${p}.isotypes`, 'non-empty list expected');
+  const isotypes = o.isotypes.map((v, i) => isotype(v, `${p}.isotypes[${i}]`));
+  if (new Set(isotypes.map((i) => i.id)).size !== isotypes.length)
+    fail(`${p}.isotypes`, 'duplicate isotype id');
+  if (isotypes[0]!.unlock || Object.keys(isotypes[0]!.cost).length > 0)
+    fail(`${p}.isotypes[0]`, 'the first isotype is the free default');
+  const specials = obj(o.specials, `${p}.specials`);
+  onlyKeys(specials, ['neutralization', 'tagging', 'complement'], `${p}.specials`);
+  const priming = obj(o.priming, `${p}.priming`);
+  onlyKeys(priming, ['cost', 'offspring', 'flipChance', 'unlock'], `${p}.priming`);
+  return {
+    timeLimitSeconds: positiveNum(o.timeLimitSeconds, `${p}.timeLimitSeconds`),
+    recoverySeconds: nonNegative(o.recoverySeconds, `${p}.recoverySeconds`),
+    hpPerStability: positiveNum(o.hpPerStability, `${p}.hpPerStability`),
+    traits: traitMap as BattleData['traits'],
+    profileFactor: numbers(o.profileFactor, `${p}.profileFactor`, ['match', 'neutral', 'other']),
+    isotypes,
+    specials: {
+      neutralization: numbers(specials.neutralization, `${p}.specials.neutralization`, [
+        'reference',
+        'bossDamage',
+      ]),
+      tagging: numbers(specials.tagging, `${p}.specials.tagging`, [
+        'reference',
+        'seconds',
+        'bonus',
+      ]),
+      complement: numbers(specials.complement, `${p}.specials.complement`, ['reference', 'share']),
+    },
+    friendlyFire: numbers(o.friendlyFire, `${p}.friendlyFire`, [
+      'threshold',
+      'divisor',
+      'somaLoss',
+    ]),
+    exhaustionLifespanLoss: chance(o.exhaustionLifespanLoss, `${p}.exhaustionLifespanLoss`),
+    soma: numbers(o.soma, `${p}.soma`, ['start', 'max', 'regenPerMinute', 'lossPerDefeat']),
+    rewards: numbers(o.rewards, `${p}.rewards`, [
+      'aminoAcids',
+      'factor',
+      'antigens',
+      'guardianAntigens',
+      'bossAntigens',
+    ]),
+    memory: numbers(o.memory, `${p}.memory`, ['winsNeeded', 'max', 'damageBonus']),
+    priming: {
+      cost: positiveNum(priming.cost, `${p}.priming.cost`),
+      offspring: wholeNonNegative(priming.offspring, `${p}.priming.offspring`),
+      flipChance: chance(priming.flipChance, `${p}.priming.flipChance`),
+      ...(priming.unlock === undefined
+        ? {}
+        : { unlock: unlock(priming.unlock, `${p}.priming.unlock`) }),
+    },
+  };
+}
+
+function enemy(value: Json, path: string): EnemyData {
+  const o = obj(value, path);
+  if (typeof o.id !== 'string' || !/^[a-z][A-Za-z]*$/.test(o.id))
+    fail(`${path}.id`, 'camelCase id expected');
+  const n = numbers(
+    o,
+    path,
+    ['hp', 'damage', 'attackSeconds'],
+    ['armour', 'armourPerWave', 'resistance', 'resistanceDropPerProfile'],
+    nonNegative,
+    ['id'],
+  );
+  if (n.hp <= 0) fail(`${path}.hp`, 'must be above 0');
+  if (n.attackSeconds <= 0) fail(`${path}.attackSeconds`, 'must be above 0');
+  if (n.resistance !== undefined && n.resistance >= 1)
+    fail(`${path}.resistance`, 'below 1 expected');
+  return { id: o.id, ...n };
+}
+
+function family(value: Json, path: string, profiles: readonly string[]): FamilyData {
+  const o = obj(value, path);
+  onlyKeys(
+    o,
+    ['id', 'hiding', 'splitting', 'hitsAll', 'maxCountFactor', 'drift', 'adaptation'],
+    path,
+  );
+  if (typeof o.id !== 'string' || !profiles.includes(o.id))
+    fail(`${path}.id`, 'a specialist target profile expected');
+  if (o.hitsAll !== undefined && typeof o.hitsAll !== 'boolean')
+    fail(`${path}.hitsAll`, 'boolean expected');
+  const maxCountFactor = num(o.maxCountFactor, `${path}.maxCountFactor`);
+  if (maxCountFactor < 1) fail(`${path}.maxCountFactor`, 'at least 1 expected');
+  const result: FamilyData = {
+    id: o.id,
+    maxCountFactor,
+    ...(o.hiding === undefined
+      ? {}
+      : {
+          hiding: numbers(o.hiding, `${path}.hiding`, [
+            'exposedSeconds',
+            'hiddenSeconds',
+            'copyChance',
+          ]),
+        }),
+    ...(o.splitting === undefined
+      ? {}
+      : { splitting: numbers(o.splitting, `${path}.splitting`, ['seconds', 'above']) }),
+    ...(o.hitsAll === undefined ? {} : { hitsAll: o.hitsAll }),
+    ...(o.drift === undefined
+      ? {}
+      : { drift: numbers(o.drift, `${path}.drift`, ['everyWaves', 'damageFactor']) }),
+    ...(o.adaptation === undefined
+      ? {}
+      : { adaptation: numbers(o.adaptation, `${path}.adaptation`, ['perWave', 'max']) }),
+  };
+  if (result.hiding && result.hiding.exposedSeconds <= 0)
+    fail(`${path}.hiding.exposedSeconds`, 'must be above 0');
+  if (result.hiding && result.hiding.copyChance > 1)
+    fail(`${path}.hiding.copyChance`, 'chance must be between 0 and 1');
+  if (result.splitting && result.splitting.seconds <= 0)
+    fail(`${path}.splitting.seconds`, 'must be above 0');
+  if (result.drift && (result.drift.everyWaves < 1 || !Number.isInteger(result.drift.everyWaves)))
+    fail(`${path}.drift.everyWaves`, 'whole number of at least 1 expected');
+  return result;
+}
+
+function region(value: Json, path: string, families: readonly FamilyData[]): RegionData {
+  const o = obj(value, path);
+  onlyKeys(
+    o,
+    ['id', 'family', 'waves', 'scaling', 'mucosal', 'unlock', 'count', 'enemy', 'guardian', 'boss'],
+    path,
+  );
+  if (typeof o.id !== 'string' || !/^[a-z][A-Za-z]*$/.test(o.id))
+    fail(`${path}.id`, 'camelCase id expected');
+  if (!families.some((f) => f.id === o.family)) fail(`${path}.family`, 'known family expected');
+  if (typeof o.mucosal !== 'boolean') fail(`${path}.mucosal`, 'boolean expected');
+  const waves = wholeNonNegative(o.waves, `${path}.waves`);
+  if (waves < 1) fail(`${path}.waves`, 'at least 1 expected');
+  const scaling = numbers(o.scaling, `${path}.scaling`, ['hp', 'damage']);
+  if (scaling.hp < 1 || scaling.damage < 1) fail(`${path}.scaling`, 'must be at least 1');
+  const count = numbers(o.count, `${path}.count`, ['base', 'perWaves'], [], wholeNonNegative);
+  if (count.base < 1 || count.perWaves < 1) fail(`${path}.count`, 'at least 1 expected');
+  let guardian: RegionData['guardian'];
+  if (o.guardian !== undefined) {
+    const g = obj(o.guardian, `${path}.guardian`);
+    onlyKeys(g, ['every', 'escorts', 'enemy'], `${path}.guardian`);
+    const every = wholeNonNegative(g.every, `${path}.guardian.every`);
+    if (every < 1) fail(`${path}.guardian.every`, 'at least 1 expected');
+    guardian = {
+      every,
+      escorts: wholeNonNegative(g.escorts, `${path}.guardian.escorts`),
+      enemy: enemy(g.enemy, `${path}.guardian.enemy`),
+    };
+  }
+  return {
+    id: o.id,
+    family: o.family as string,
+    waves,
+    scaling,
+    mucosal: o.mucosal,
+    ...(o.unlock === undefined ? {} : { unlock: unlock(o.unlock, `${path}.unlock`) }),
+    count,
+    enemy: enemy(o.enemy, `${path}.enemy`),
+    ...(guardian ? { guardian } : {}),
+    boss: enemy(o.boss, `${path}.boss`),
+  };
+}
+
+export function parsePathogens(
+  value: Json,
+  traits: readonly Trait[],
+  profileTrait: string,
+): PathogenData {
+  const p = 'pathogens.json';
+  const o = obj(value, p);
+  onlyKeys(o, ['$schema', 'families', 'regions'], p);
+  const profile = traits.find((t) => t.id === profileTrait);
+  if (!profile || profile.kind !== 'profile') fail(p, 'battle.json needs a profile trait');
+  const specialists = profile.values.filter((v) => v !== profile.recessive);
+  if (!Array.isArray(o.families) || o.families.length === 0)
+    fail(`${p}.families`, 'non-empty list expected');
+  const families = o.families.map((f, i) => family(f, `${p}.families[${i}]`, specialists));
+  if (new Set(families.map((f) => f.id)).size !== families.length)
+    fail(`${p}.families`, 'duplicate family id');
+  if (!Array.isArray(o.regions) || o.regions.length === 0)
+    fail(`${p}.regions`, 'non-empty list expected');
+  const regions = o.regions.map((r, i) => region(r, `${p}.regions[${i}]`, families));
+  if (new Set(regions.map((r) => r.id)).size !== regions.length)
+    fail(`${p}.regions`, 'duplicate region id');
+  if (regions[0]!.unlock) fail(`${p}.regions[0]`, 'the first region is open from the start');
+  return { families, regions };
+}
+
+/** Every unlock must name a known region and a wave it has. */
+function checkUnlocks(data: GameData): void {
+  const check = (u: Unlock | undefined, path: string) => {
+    if (!u) return;
+    const r = data.pathogens.regions.find((x) => x.id === u.region);
+    if (!r) fail(`${path}.region`, `unknown region ${u.region}`);
+    if (u.wave < 1 || u.wave > r.waves) fail(`${path}.wave`, `wave 1–${r.waves} expected`);
+  };
+  data.colony.buildings.forEach((b, i) => check(b.unlock, `colony.json.buildings[${i}].unlock`));
+  data.battle.isotypes.forEach((x, i) => check(x.unlock, `battle.json.isotypes[${i}].unlock`));
+  check(data.battle.priming.unlock, 'battle.json.priming.unlock');
+  data.pathogens.regions.forEach((r, i) => check(r.unlock, `pathogens.json.regions[${i}].unlock`));
+}
+
+export interface RawGameData {
+  readonly traits: Json;
+  readonly breeding: Json;
+  readonly colony: Json;
+  readonly battle: Json;
+  readonly pathogens: Json;
+}
+
+export function parseGameData(raw: RawGameData): GameData {
+  const traits = parseTraits(raw.traits);
+  const battle = parseBattle(raw.battle, traits);
+  const data: GameData = {
+    traits,
+    breeding: parseBreeding(raw.breeding, traits),
+    colony: parseColony(raw.colony, traits),
+    battle,
+    pathogens: parsePathogens(raw.pathogens, traits, battle.traits.profile),
+  };
+  checkUnlocks(data);
+  return data;
 }

@@ -1,12 +1,26 @@
 // SPDX-FileCopyrightText: 2026 HiSch
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import battle from '../../data/battle.json';
 import breeding from '../../data/breeding.json';
 import colony from '../../data/colony.json';
+import pathogens from '../../data/pathogens.json';
 import traits from '../../data/traits.json';
 import { parseGameData, type GameData } from '../../src/core/data';
+import type { GameState } from '../../src/core/state';
 
-export const DATA: GameData = parseGameData(traits, breeding, colony);
+export const DATA: GameData = parseGameData({ traits, breeding, colony, battle, pathogens });
+
+/** The state with `cleared` waves of `region` won, e.g. to unlock chambers. */
+export function withProgress(state: GameState, region = 'airways', cleared = 15): GameState {
+  return {
+    ...state,
+    battle: {
+      ...state.battle,
+      regions: { ...state.battle.regions, [region]: { cleared, resistance: {}, driftTick: 0 } },
+    },
+  };
+}
 
 /** Deep copy of the raw data files, for tests that change values. */
 export function rawData() {
@@ -16,6 +30,10 @@ export function rawData() {
     },
     breeding: structuredClone(breeding) as Record<string, unknown>,
     colony: structuredClone(colony) as Record<string, unknown>,
+    battle: structuredClone(battle) as Record<string, unknown>,
+    pathogens: structuredClone(pathogens) as Record<string, unknown> & {
+      regions: Record<string, unknown>[];
+    },
   };
 }
 
@@ -26,5 +44,5 @@ export function dataWithMutationChance(chance: number): GameData {
     const mutation = t.mutation as Record<string, { chance: number }>;
     for (const m of Object.values(mutation)) m.chance = chance;
   }
-  return parseGameData(raw.traits, raw.breeding, raw.colony);
+  return parseGameData(raw);
 }

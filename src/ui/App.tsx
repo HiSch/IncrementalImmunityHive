@@ -6,6 +6,7 @@ import { AwayReport } from './AwayReport';
 import { t } from './i18n';
 import { Icon, type IconName } from './Icon';
 import { hrefFor, type Screen, useScreen } from './router';
+import { BattleScreen } from './screens/BattleScreen';
 import { ColonyScreen } from './screens/ColonyScreen';
 import { CreditsScreen } from './screens/CreditsScreen';
 import { HiveScreen } from './screens/HiveScreen';
@@ -16,6 +17,7 @@ import { formatValue } from './format';
 const NAV: ReadonlyArray<{ screen: Screen; icon: IconName }> = [
   { screen: 'hive', icon: 'hive' },
   { screen: 'colony', icon: 'colony' },
+  { screen: 'battle', icon: 'battle' },
   { screen: 'options', icon: 'options' },
   { screen: 'credits', icon: 'info' },
 ];
@@ -32,6 +34,22 @@ function Resources() {
           </span>
         </span>
       ))}
+      <span class="resource">
+        <abbr
+          title={`${t('resource.antigens.name')}: ${Object.entries(game.state.antigens)
+            .map(([family, n]) => `${t(`profile.${family}`)} ${formatValue(n)}`)
+            .join(', ')}`}
+        >
+          {t('resource.antigens.short')}
+        </abbr>{' '}
+        <span data-testid="antigens">
+          {formatValue(Object.values(game.state.antigens).reduce((sum, n) => sum + n, 0))}
+        </span>
+      </span>
+      <span class={game.state.soma < 50 ? 'resource soma low' : 'resource soma'}>
+        <abbr title={t('soma.name')}>{t('soma.short')}</abbr>{' '}
+        <span data-testid="soma">{Math.floor(game.state.soma)}</span>
+      </span>
     </p>
   );
 }
@@ -48,6 +66,7 @@ export function App() {
         <AwayReport />
         {screen === 'hive' && <HiveScreen />}
         {screen === 'colony' && <ColonyScreen />}
+        {screen === 'battle' && <BattleScreen />}
         {screen === 'options' && <OptionsScreen />}
         {screen === 'credits' && <CreditsScreen />}
       </main>

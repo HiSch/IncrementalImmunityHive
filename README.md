@@ -14,13 +14,16 @@ The game is an original work. Only the general gameplay principle (breeding,
 trait inheritance, colony, combat) is inspired by other incremental games; all
 names, texts, values, formulas and graphics are created for this project.
 
-**Status:** version 0.3 (colony and economy). Vela and Thal breed offspring
+**Status:** version 0.4 (battle). Vela and Thal breed offspring
 with inherited and mutating traits; the player promotes the best into the
 breeding pair, assigns others to colony roles (producers, suppliers,
 defenders) and recycles the rest. Colony cells age and retire, chambers add
 slots, replaced parents are kept as blueprints, and the game keeps running
 while it is closed (up to 24 hours, with a report). The game saves itself in
-the browser and can be exported and imported as text. Battles arrive in 0.4.
+the browser and can be exported and imported as text. Defender squads fight
+waves of viruses, bacteria and a parasite in a deterministic battle with a
+text log; wins pay amino acids and antigen samples that prime the breeding
+pair towards a pathogen family. Story act 1 arrives in 0.5.
 
 ## Playing
 

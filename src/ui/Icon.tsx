@@ -1,12 +1,13 @@
 // SPDX-FileCopyrightText: 2026 HiSch
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import battle from '../../assets/icons/battle.svg';
 import colony from '../../assets/icons/colony.svg';
 import hive from '../../assets/icons/hive.svg';
 import info from '../../assets/icons/info.svg';
 import options from '../../assets/icons/options.svg';
 
-const ICONS = { hive, colony, info, options } as const;
+const ICONS = { hive, colony, battle, info, options } as const;
 export type IconName = keyof typeof ICONS;
 
 /**

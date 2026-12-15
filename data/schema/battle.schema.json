@@ -1,0 +1,357 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "battle.schema.json",
+  "title": "Battle rules",
+  "description": "Checked by src/core/data.ts at startup and in the unit tests.",
+  "type": "object",
+  "required": [
+    "timeLimitSeconds",
+    "recoverySeconds",
+    "hpPerStability",
+    "traits",
+    "profileFactor",
+    "isotypes",
+    "specials",
+    "friendlyFire",
+    "exhaustionLifespanLoss",
+    "soma",
+    "rewards",
+    "memory",
+    "priming"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "timeLimitSeconds": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "recoverySeconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "hpPerStability": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "traits": {
+      "type": "object",
+      "required": [
+        "affinity",
+        "stability",
+        "profile",
+        "tolerance",
+        "neutralization",
+        "tagging",
+        "complement"
+      ],
+      "properties": {
+        "affinity": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "stability": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "profile": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "tolerance": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "neutralization": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "tagging": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "complement": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Which genes the battle reads."
+    },
+    "profileFactor": {
+      "type": "object",
+      "required": ["match", "neutral", "other"],
+      "properties": {
+        "match": {
+          "type": "number",
+          "minimum": 0
+        },
+        "neutral": {
+          "type": "number",
+          "minimum": 0
+        },
+        "other": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "description": "Damage factor: matching family, generalist, other specialist."
+    },
+    "isotypes": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The first entry is the free default.",
+      "items": {
+        "type": "object",
+        "required": ["id", "damage", "hp", "attackSeconds", "targets", "cost"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^Ig[A-Z]$"
+          },
+          "damage": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "hp": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "attackSeconds": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "targets": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "cost": {
+            "type": "object",
+            "propertyNames": {
+              "enum": ["aminoAcids", "cytokines"]
+            },
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "unlock": {
+            "type": "object",
+            "required": ["region", "wave"],
+            "properties": {
+              "region": {
+                "type": "string"
+              },
+              "wave": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "mucosalBonus": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "armourFactor": {
+            "type": "number",
+            "minimum": 0
+          },
+          "toleranceOffset": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "specials": {
+      "type": "object",
+      "required": ["neutralization", "tagging", "complement"],
+      "properties": {
+        "neutralization": {
+          "type": "object",
+          "required": ["reference", "bossDamage"],
+          "properties": {
+            "reference": {
+              "type": "number",
+              "minimum": 0
+            },
+            "bossDamage": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false,
+          "description": "Chance per hit = NEU / (NEU + reference)."
+        },
+        "tagging": {
+          "type": "object",
+          "required": ["reference", "seconds", "bonus"],
+          "properties": {
+            "reference": {
+              "type": "number",
+              "minimum": 0
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "bonus": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "complement": {
+          "type": "object",
+          "required": ["reference", "share"],
+          "properties": {
+            "reference": {
+              "type": "number",
+              "minimum": 0
+            },
+            "share": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "friendlyFire": {
+      "type": "object",
+      "required": ["threshold", "divisor", "somaLoss"],
+      "properties": {
+        "threshold": {
+          "type": "number",
+          "minimum": 0
+        },
+        "divisor": {
+          "type": "number",
+          "minimum": 0
+        },
+        "somaLoss": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "description": "Chance per attack = max(0, (threshold − TOL) / divisor)."
+    },
+    "exhaustionLifespanLoss": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "soma": {
+      "type": "object",
+      "required": ["start", "max", "regenPerMinute", "lossPerDefeat"],
+      "properties": {
+        "start": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max": {
+          "type": "number",
+          "minimum": 0
+        },
+        "regenPerMinute": {
+          "type": "number",
+          "minimum": 0
+        },
+        "lossPerDefeat": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "rewards": {
+      "type": "object",
+      "required": ["aminoAcids", "factor", "antigens", "guardianAntigens", "bossAntigens"],
+      "properties": {
+        "aminoAcids": {
+          "type": "number",
+          "minimum": 0
+        },
+        "factor": {
+          "type": "number",
+          "minimum": 0
+        },
+        "antigens": {
+          "type": "number",
+          "minimum": 0
+        },
+        "guardianAntigens": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bossAntigens": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "description": "AA = aminoAcids × factor^(wave over all regions − 1)."
+    },
+    "memory": {
+      "type": "object",
+      "required": ["winsNeeded", "max", "damageBonus"],
+      "properties": {
+        "winsNeeded": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max": {
+          "type": "number",
+          "minimum": 0
+        },
+        "damageBonus": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "priming": {
+      "type": "object",
+      "required": ["cost", "offspring", "flipChance"],
+      "properties": {
+        "cost": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "offspring": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "flipChance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "unlock": {
+          "type": "object",
+          "required": ["region", "wave"],
+          "properties": {
+            "region": {
+              "type": "string"
+            },
+            "wave": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
