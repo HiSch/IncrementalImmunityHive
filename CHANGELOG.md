@@ -7,6 +7,26 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 Each entry states whether the version contains a save-game migration.
 
+## 0.4.1 – Cell tables (unreleased)
+
+No save-game migration.
+
+- Cells are shown in tables instead of cards: one row per cell, one column per
+  attribute (target profile, every trait, generation, mutations), so the same
+  trait lines up for every cell and can be compared at a glance.
+- Hive: the breeding pair and the Selection Chamber share one table, grouped by
+  line. Each offspring sits directly under the parent it would replace, with
+  its change under every value, the verdict (▲ better, ◆ mixed, ▼ weaker,
+  ★ best pick) and the overall change in a "vs parent" column.
+- Tapping a cell opens its actions right below its row (promote, recycle,
+  assign with the trait each role uses; keep a blueprint; release; isotype).
+  The best pick, or else the first offspring, is open by default.
+- The same table is used for Mnemos's Archive, each colony role and the
+  battle squad (with output, isotype, wins and time to retirement as extra
+  columns).
+- On narrow screens the table scrolls sideways and the cell column stays in
+  view; on desktop all columns fit.
+
 ## 0.4.0 – Battle (unreleased)
 
 Save-game migration from version 2 to 3: every cell gets the combat genes

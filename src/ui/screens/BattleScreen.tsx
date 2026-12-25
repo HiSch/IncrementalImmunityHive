@@ -17,10 +17,10 @@ import {
   type BattleResult,
   type WaveEnemy,
 } from '../../core/battle';
-import { traitsOf } from '../../core/breeding';
 import { canAfford, membersIn, slotCount } from '../../core/colony';
 import type { Amounts, RegionData, ResourceId } from '../../core/data';
 import type { LastBattle, Member } from '../../core/state';
+import { CellTable } from '../CellTable';
 import { logAt, unitName, unitsAt, type UnitState } from '../battleLog';
 import { formatDuration, formatValue } from '../format';
 import { t } from '../i18n';
@@ -120,62 +120,92 @@ function WavePreview({
   );
 }
 
-function SquadMember({ game, member }: { game: GameController; member: Member }) {
+/** Isotype choice for one defender; changing it costs resources. */
+function IsotypeSelect({ game, member }: { game: GameController; member: Member }) {
   const { data, state } = game;
-  const traits = traitsOf(member.cell, data);
-  const tr = data.battle.traits;
-  const left = (member.retiresTick - state.tick) / data.breeding.tickRate;
   const current = member.isotype ?? data.battle.isotypes[0]!.id;
   const options = data.battle.isotypes.filter((i) => isUnlocked(state, i.unlock));
   const selectId = `iso-${member.cell.id}`;
   return (
-    <li class="card member" data-testid="squad-member" data-cell-id={member.cell.id}>
-      <p class="card-head">
-        <span class="cell-id">{member.cell.id}</span>
-        <span>{t(`profile.${traits[tr.profile] as string}`)}</span>
-        {[tr.affinity, tr.stability, tr.neutralization, tr.tagging, tr.complement].map((id) => (
-          <span key={id}>
-            <abbr title={t(`trait.${id}.name`)}>{t(`trait.${id}.short`)}</abbr>{' '}
-            {formatValue(traits[id] as number)}
-          </span>
+    <div class="actions">
+      <label for={selectId} class="small">
+        {t('battle.isotype')}
+      </label>
+      <select
+        id={selectId}
+        class="select"
+        value={current}
+        onChange={(e) =>
+          game.dispatch({
+            type: 'setIsotype',
+            cellId: member.cell.id,
+            isotype: (e.currentTarget as HTMLSelectElement).value,
+          })
+        }
+      >
+        {options.map((iso) => (
+          <option
+            key={iso.id}
+            value={iso.id}
+            disabled={iso.id !== current && !canAfford(state.resources, iso.cost)}
+          >
+            {iso.id === current
+              ? t(`isotype.${iso.id}.name`)
+              : t('battle.isotypeOption', {
+                  name: t(`isotype.${iso.id}.name`),
+                  cost: costText(iso.cost),
+                })}
+          </option>
         ))}
-      </p>
-      <p class="member-line muted">
-        {t('battle.memberLine', { wins: member.wins, time: formatDuration(left) })}
-      </p>
-      <div class="actions">
-        <label for={selectId} class="small">
-          {t('battle.isotype')}
-        </label>
-        <select
-          id={selectId}
-          class="select"
-          value={current}
-          onChange={(e) =>
-            game.dispatch({
-              type: 'setIsotype',
-              cellId: member.cell.id,
-              isotype: (e.currentTarget as HTMLSelectElement).value,
-            })
-          }
-        >
-          {options.map((iso) => (
-            <option
-              key={iso.id}
-              value={iso.id}
-              disabled={iso.id !== current && !canAfford(state.resources, iso.cost)}
-            >
-              {iso.id === current
-                ? t(`isotype.${iso.id}.name`)
-                : t('battle.isotypeOption', {
-                    name: t(`isotype.${iso.id}.name`),
-                    cost: costText(iso.cost),
-                  })}
-            </option>
-          ))}
-        </select>
-      </div>
-    </li>
+      </select>
+    </div>
+  );
+}
+
+/** The squad side by side: isotype, wins and time left, then every trait. */
+function SquadTable({ game, squad }: { game: GameController; squad: readonly Member[] }) {
+  const { data, state } = game;
+  const byId = new Map(squad.map((m) => [m.cell.id, m]));
+  const member = (id: string) => byId.get(id)!;
+  return (
+    <CellTable
+      data={data}
+      caption={t('battle.tableCaption')}
+      testId="squad"
+      columns={[
+        {
+          key: 'isotype',
+          header: t('table.isotype'),
+          title: t('battle.isotype'),
+          render: (row) => {
+            const iso = member(row.cell.id).isotype ?? data.battle.isotypes[0]!.id;
+            return t(`isotype.${iso}.name`);
+          },
+        },
+        {
+          key: 'wins',
+          header: t('table.wins'),
+          render: (row) => member(row.cell.id).wins,
+        },
+        {
+          key: 'retires',
+          header: t('table.retires'),
+          title: t('table.retiresName'),
+          render: (row) =>
+            formatDuration((member(row.cell.id).retiresTick - state.tick) / data.breeding.tickRate),
+        },
+      ]}
+      groups={[
+        {
+          key: 'squad',
+          rows: squad.map((m) => ({
+            cell: m.cell,
+            testId: 'squad-member',
+            actions: <IsotypeSelect game={game} member={m} />,
+          })),
+        },
+      ]}
+    />
   );
 }
 
@@ -419,11 +449,7 @@ export function BattleScreen() {
         {squad.length === 0 ? (
           <p class="muted">{t('battle.noSquad')}</p>
         ) : (
-          <ul class="cards members">
-            {squad.map((m) => (
-              <SquadMember key={m.cell.id} game={game} member={m} />
-            ))}
-          </ul>
+          <SquadTable game={game} squad={squad} />
         )}
         <p class="muted small">
           {t('battle.memory', {

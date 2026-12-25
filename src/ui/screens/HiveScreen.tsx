@@ -13,7 +13,7 @@ import { isUnlocked } from '../../core/battle';
 import { freeSlots } from '../../core/colony';
 import type { GameData } from '../../core/data';
 import { LINEAGES, ROLES, type Antibody, type Role } from '../../core/state';
-import { CellCard } from '../CellCard';
+import { CellTable, type CellRow, type ExtraColumn } from '../CellTable';
 import { bestPicks, compareCells, formatScore, type Comparison } from '../compare';
 import { formatDuration, formatValue } from '../format';
 import { t } from '../i18n';
@@ -49,13 +49,6 @@ export function HiveScreen() {
         <p>{t('hive.intro')}</p>
       </details>
 
-      <h3>{t('hive.pairHeading')}</h3>
-      <div class="cards">
-        {LINEAGES.map((lineage) => (
-          <CellCard key={lineage} cell={pair[lineage]} data={data} title={slotName(lineage)} />
-        ))}
-      </div>
-
       <div class="breeding-status" data-testid="breeding-status">
         <div
           class="meter"
@@ -86,24 +79,41 @@ export function HiveScreen() {
           capacity: chamberCapacity(state, data),
         })}
       </h3>
-      {chamber.length === 0 ? (
-        <p class="muted">{t('hive.chamberEmpty')}</p>
-      ) : (
-        <>
-          <p class="muted small">{t('hive.legend')}</p>
-          <div class="cards" aria-labelledby="chamber-heading" data-testid="chamber">
-            {chamber.map((cell) => (
-              <OffspringCard
-                key={cell.id}
-                game={game}
-                cell={cell}
-                result={comparisons.get(cell.id)!.cmp}
-                best={best.has(cell.id)}
-              />
-            ))}
-          </div>
-        </>
-      )}
+      <p class="muted small">{chamber.length === 0 ? t('hive.chamberEmpty') : t('hive.legend')}</p>
+      <CellTable
+        data={data}
+        caption={t('hive.tableCaption')}
+        testId="chamber"
+        columns={[verdictColumn]}
+        preferredId={[...best][0] ?? chamber[0]?.id ?? null}
+        groups={LINEAGES.map((lineage) => ({
+          key: lineage,
+          label: t('hive.group', { name: slotName(lineage), lineage: t(`lineage.${lineage}`) }),
+          rows: [
+            {
+              cell: pair[lineage],
+              title: slotName(lineage),
+              testId: 'parent',
+              class: 'parent-row',
+            },
+            ...chamber
+              .filter((cell) => cell.lineage === lineage)
+              .map((cell): CellRow => {
+                const result = comparisons.get(cell.id)!.cmp;
+                const isBest = best.has(cell.id);
+                return {
+                  cell,
+                  testId: 'offspring',
+                  class: `verdict-edge-${isBest ? 'best' : result.verdict}`,
+                  compare: { cell: pair[lineage], name: slotName(lineage), result },
+                  actions: (
+                    <OffspringActions game={game} cell={cell} result={result} best={isBest} />
+                  ),
+                };
+              }),
+          ],
+        }))}
+      />
       <ArchiveSection game={game} />
       <p class="muted small" data-testid="stats">
         {t('hive.stats', { ...state.stats })}
@@ -121,8 +131,46 @@ const VERDICT_KEYS = {
   worse: 'verdict.worse',
 } as const;
 
-/** One offspring: its verdict against the parent it could replace, and the actions. */
-function OffspringCard({
+const VERDICT_SYMBOLS = { better: '▲', mixed: '◆', same: '=', worse: '▼' } as const;
+
+/** "vs parent" column: verdict symbol and overall change; ★ marks the best pick. */
+const verdictColumn: ExtraColumn = {
+  key: 'verdict',
+  header: t('table.verdict'),
+  title: t('table.verdictName'),
+  render: (row) => {
+    const result = row.compare?.result;
+    if (!result) return <span class="muted small">{t('table.parent')}</span>;
+    const best = row.class === 'verdict-edge-best';
+    return (
+      <span
+        class={`verdict-cell verdict-${result.verdict}`}
+        data-testid="verdict"
+        data-verdict={result.verdict}
+        title={t(VERDICT_KEYS[result.verdict], {
+          name: row.compare!.name,
+          ups: result.ups,
+          downs: result.downs,
+        })}
+      >
+        {best && <span class="best-star">{t('verdict.bestShort')}</span>}
+        <span aria-hidden="true">{VERDICT_SYMBOLS[result.verdict]}</span>{' '}
+        {result.verdict === 'same' ? '' : formatScore(result.score)}
+        <span class="sr-only">
+          {best ? `${t('verdict.best')}, ` : ''}
+          {t(VERDICT_KEYS[result.verdict], {
+            name: row.compare!.name,
+            ups: result.ups,
+            downs: result.downs,
+          })}
+        </span>
+      </span>
+    );
+  },
+};
+
+/** Actions for the selected offspring: its verdict in words, promote, recycle, assign. */
+function OffspringActions({
   game,
   cell,
   result,
@@ -134,37 +182,29 @@ function OffspringCard({
   readonly best: boolean;
 }) {
   const { data, state } = game;
-  const parent = state.breeding.pair[cell.lineage];
   const name = slotName(cell.lineage);
-  const verdict = (
-    <p class="verdict" data-testid="verdict" data-verdict={result.verdict}>
-      {best && <span class="badge best">{t('verdict.best')}</span>}
-      <span class={`badge verdict-${result.verdict}`}>
-        {t(VERDICT_KEYS[result.verdict], { name, ups: result.ups, downs: result.downs })}
-      </span>
-      {result.verdict !== 'same' && (
-        <span class="muted small" title={t('verdict.scoreHint')}>
-          {t('verdict.score', { score: formatScore(result.score) })}
-        </span>
-      )}
-    </p>
-  );
+  const traits = traitsOf(cell, data);
   return (
-    <CellCard
-      cell={cell}
-      data={data}
-      compareWith={{ cell: parent, name, result }}
-      class={`offspring verdict-edge-${best ? 'best' : result.verdict}`}
-      summary={verdict}
-    >
+    <>
+      <p class="verdict" data-testid="verdict-text">
+        <strong class="cell-id">{cell.id}</strong>
+        {best && <span class="badge best">{t('verdict.best')}</span>}
+        <span class={`badge verdict-${result.verdict}`}>
+          {t(VERDICT_KEYS[result.verdict], { name, ups: result.ups, downs: result.downs })}
+        </span>
+        {result.verdict !== 'same' && (
+          <span class="muted small" title={t('verdict.scoreHint')}>
+            {t('verdict.score', { score: formatScore(result.score) })}
+          </span>
+        )}
+      </p>
       <div class="actions">
         <button
           type="button"
           class={best || result.verdict === 'better' ? 'button primary' : 'button'}
-          aria-label={t('hive.promote', { name })}
           onClick={() => game.dispatch({ type: 'promote', cellId: cell.id })}
         >
-          {t('hive.promoteShort')}
+          {t('hive.promote', { name })}
         </button>
         <button
           type="button"
@@ -173,9 +213,35 @@ function OffspringCard({
         >
           {t('hive.recycle', { amount: data.breeding.recycleAminoAcids })}
         </button>
-        <AssignMenu game={game} cell={cell} />
       </div>
-    </CellCard>
+      <div class="actions assign-options">
+        <span class="small muted assign-label">{t('hive.assignAs')}</span>
+        {ROLES.map((role) => {
+          const free = freeSlots(state, data, role);
+          const roleName = t(`role.${role}.name`);
+          const trait = roleTrait(role, data);
+          return (
+            <button
+              key={role}
+              type="button"
+              class="button"
+              disabled={free <= 0}
+              aria-label={t('hive.assignLabel', { id: cell.id, role: roleName, free })}
+              onClick={() => game.dispatch({ type: 'assign', cellId: cell.id, role })}
+            >
+              {t('hive.assign', { role: roleName, free })}
+              <span class="small muted-inline">
+                {' · '}
+                {t('hive.assignUses', {
+                  trait: t(`trait.${trait}.short`),
+                  value: formatValue(traits[trait] as number),
+                })}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </>
   );
 }
 
@@ -234,44 +300,6 @@ function PrimingSection({ game }: { readonly game: GameController }) {
   );
 }
 
-/** Assigning is a secondary choice, so the three role buttons fold away. */
-function AssignMenu({ game, cell }: { readonly game: GameController; readonly cell: Antibody }) {
-  const { data, state } = game;
-  const traits = traitsOf(cell, data);
-  const anyFree = ROLES.some((role) => freeSlots(state, data, role) > 0);
-  return (
-    <details class="assign">
-      <summary class="button">{t(anyFree ? 'hive.assignMenu' : 'hive.assignMenuFull')}</summary>
-      <div class="assign-options">
-        {ROLES.map((role) => {
-          const free = freeSlots(state, data, role);
-          const roleName = t(`role.${role}.name`);
-          const trait = roleTrait(role, data);
-          return (
-            <button
-              key={role}
-              type="button"
-              class="button"
-              disabled={free <= 0}
-              aria-label={t('hive.assignLabel', { id: cell.id, role: roleName, free })}
-              onClick={() => game.dispatch({ type: 'assign', cellId: cell.id, role })}
-            >
-              {t('hive.assign', { role: roleName, free })}
-              <span class="small muted-inline">
-                {' · '}
-                {t('hive.assignUses', {
-                  trait: t(`trait.${trait}.short`),
-                  value: formatValue(traits[trait] as number),
-                })}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </details>
-  );
-}
-
 /** Mnemos's Archive: blueprints of replaced parents, folded away by default. */
 function ArchiveSection({ game }: { readonly game: GameController }) {
   const { data, state } = game;
@@ -290,28 +318,57 @@ function ArchiveSection({ game }: { readonly game: GameController }) {
       {blueprints.length === 0 ? (
         <p class="muted">{t('archive.empty')}</p>
       ) : (
-        <div class="cards" aria-labelledby="archive-heading" data-testid="archive">
-          {blueprints.map((b) => (
-            <CellCard key={b.cell.id} cell={b.cell} data={data}>
-              <div class="actions">
-                {b.pinned && <span class="tag">{t('archive.kept')}</span>}
-                <button
-                  type="button"
-                  class="button small"
-                  aria-label={t(b.pinned ? 'archive.unkeepLabel' : 'archive.keepLabel', {
-                    id: b.cell.id,
-                  })}
-                  aria-pressed={b.pinned}
-                  onClick={() =>
-                    game.dispatch({ type: 'pinBlueprint', cellId: b.cell.id, pinned: !b.pinned })
-                  }
-                >
-                  {t(b.pinned ? 'archive.unkeep' : 'archive.keep')}
-                </button>
-              </div>
-            </CellCard>
-          ))}
-        </div>
+        <CellTable
+          data={data}
+          caption={t('archive.tableCaption')}
+          testId="archive"
+          columns={[
+            {
+              key: 'kept',
+              header: t('archive.keptShort'),
+              title: t('archive.kept'),
+              render: (row) =>
+                blueprints.find((b) => b.cell.id === row.cell.id)?.pinned ? (
+                  <span title={t('archive.kept')}>
+                    <span aria-hidden="true">📌</span>
+                    <span class="sr-only">{t('archive.kept')}</span>
+                  </span>
+                ) : (
+                  ''
+                ),
+            },
+          ]}
+          groups={[
+            {
+              key: 'archive',
+              rows: blueprints.map((b) => ({
+                cell: b.cell,
+                testId: 'blueprint',
+                actions: (
+                  <div class="actions">
+                    <button
+                      type="button"
+                      class="button small"
+                      aria-label={t(b.pinned ? 'archive.unkeepLabel' : 'archive.keepLabel', {
+                        id: b.cell.id,
+                      })}
+                      aria-pressed={b.pinned}
+                      onClick={() =>
+                        game.dispatch({
+                          type: 'pinBlueprint',
+                          cellId: b.cell.id,
+                          pinned: !b.pinned,
+                        })
+                      }
+                    >
+                      {t(b.pinned ? 'archive.unkeep' : 'archive.keep')}
+                    </button>
+                  </div>
+                ),
+              })),
+            },
+          ]}
+        />
       )}
     </details>
   );

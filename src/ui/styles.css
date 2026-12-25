@@ -71,7 +71,8 @@ a {
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 1;
+  /* Above the sticky cell column of the tables. */
+  z-index: 3;
   background: var(--bar);
   color: var(--bar-text);
   padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 0.75rem;
@@ -121,6 +122,7 @@ a {
 
 .tabbar {
   position: fixed;
+  z-index: 3;
   inset: auto 0 0 0;
   display: flex;
   justify-content: center;
@@ -230,33 +232,6 @@ a {
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
 
-.traits {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(3.75rem, 1fr));
-  gap: 0.25rem 0.5rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.traits li {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-}
-
-.trait-label {
-  text-decoration: none;
-  color: var(--muted);
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
-}
-
-.traits .value {
-  font-weight: 600;
-}
-
 .cmp {
   font-size: 0.8125rem;
   font-weight: 600;
@@ -272,28 +247,6 @@ a {
 
 .cmp-same {
   color: var(--muted);
-}
-
-/* Promote advice: a coloured edge and a badge per offspring. */
-.card.offspring {
-  border-left-width: 0.375rem;
-}
-
-.verdict-edge-best,
-.verdict-edge-better {
-  border-left-color: var(--good);
-}
-
-.verdict-edge-best {
-  box-shadow: 0 0 0 1px var(--good);
-}
-
-.verdict-edge-mixed {
-  border-left-color: var(--warn);
-}
-
-.verdict-edge-worse {
-  border-left-color: var(--bad);
 }
 
 .verdict {
@@ -471,7 +424,7 @@ textarea:focus-visible {
   font-weight: 600;
 }
 
-/* Folding sections: intro help, Archive, assign menu. */
+/* Folding sections: intro help, Archive. */
 details > summary {
   cursor: pointer;
 }
@@ -515,48 +468,14 @@ details > summary {
   content: '▾';
 }
 
-.assign > summary {
-  list-style: none;
-  display: inline-flex;
-  align-items: center;
-}
-
-.assign > summary::-webkit-details-marker {
-  display: none;
-}
-
-.assign[open] > summary {
-  background: var(--accent);
-  color: var(--surface);
-}
-
 .assign-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  align-items: center;
   margin-top: 0.5rem;
 }
 
 .muted-inline {
   font-weight: 400;
   opacity: 0.85;
-}
-
-.card-head .profile {
-  font-weight: 600;
-}
-
-.offspring .actions {
-  gap: 0.375rem;
-}
-
-.offspring .actions .button {
-  padding: 0.5rem 0.625rem;
-  font-size: 0.9375rem;
-}
-
-.offspring .actions .assign[open] {
-  flex-basis: 100%;
 }
 
 /* Battle screen */
@@ -647,4 +566,196 @@ details > summary {
 
 .resource.soma.low {
   color: #ffb4a8;
+}
+
+/*
+ * Cell tables: one row per cell, one column per attribute. Wide tables scroll
+ * sideways; the cell column stays in view.
+ */
+.table-scroll {
+  /* Contains the absolutely placed screen-reader texts, so they scroll too. */
+  position: relative;
+  overflow-x: auto;
+  margin: 0 -1rem;
+  padding: 0 1rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cell-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 100%;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.cell-table th,
+.cell-table td {
+  padding: 0.375rem 0.4rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.cell-table thead th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.cell-table abbr {
+  text-decoration: none;
+}
+
+.cell-table .num {
+  text-align: right;
+}
+
+.cell-table .sticky {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: 1px 0 0 var(--border);
+}
+
+.cell-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.cell-table tbody + tbody tr:first-child > * {
+  border-top: 2px solid var(--border);
+}
+
+.group-row th {
+  padding-top: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.sticky-text {
+  position: sticky;
+  left: 0.5rem;
+}
+
+.parent-row > * {
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+.parent-row .sticky {
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+.cell-row.selected > * {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+}
+
+.verdict-edge-best .sticky,
+.verdict-edge-better .sticky {
+  box-shadow:
+    inset 4px 0 0 var(--good),
+    1px 0 0 var(--border);
+}
+
+.verdict-edge-mixed .sticky {
+  box-shadow:
+    inset 4px 0 0 var(--warn),
+    1px 0 0 var(--border);
+}
+
+.verdict-edge-worse .sticky {
+  box-shadow:
+    inset 4px 0 0 var(--bad),
+    1px 0 0 var(--border);
+}
+
+.row-select,
+.row-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 44px;
+  min-width: 4.5rem;
+  justify-content: center;
+  padding: 0 1rem 0 0.25rem;
+  position: relative;
+}
+
+.row-select {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.row-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.row-caret {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.row-title {
+  color: var(--text);
+}
+
+.cell-table .value {
+  display: block;
+  font-weight: 600;
+}
+
+.cell-table .delta {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.cell-table .profile.changed {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.verdict-cell {
+  font-weight: 600;
+}
+
+.best-star {
+  margin-right: 0.25rem;
+  color: var(--good);
+}
+
+.action-row td {
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  white-space: normal;
+}
+
+.row-actions {
+  position: sticky;
+  left: 0.5rem;
+  width: calc(min(100vw, 40rem) - 3rem);
+}
+
+.row-actions .actions {
+  margin-top: 0.25rem;
+}
+
+.row-actions .verdict {
+  margin: 0;
+}
+
+.assign-label {
+  flex-basis: 100%;
 }
