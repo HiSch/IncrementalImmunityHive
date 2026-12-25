@@ -12,21 +12,15 @@ import {
   supplierSeconds,
   upgradeCost,
 } from '../../core/colony';
-import type { Amounts, ResourceId } from '../../core/data';
+import type { GameController } from '../../app/game';
+import type { Amounts, GameData, ResourceId } from '../../core/data';
 import { ROLES, type Member, type Role } from '../../core/state';
 import { resourceChanges } from '../AwayReport';
+import { CellTable } from '../CellTable';
 import { formatDuration, formatValue } from '../format';
 import { t } from '../i18n';
 import { useGame } from '../useGame';
-import { traitsOf } from '../../core/breeding';
 import { isUnlocked } from '../../core/battle';
-
-/** The trait each role reads, shown next to the cell. */
-const KEY_TRAIT: Record<Role, readonly string[]> = {
-  producer: ['PRO'],
-  supplier: ['STB'],
-  defender: ['AFF', 'STB'],
-};
 
 function costText(cost: Amounts): string {
   return (Object.entries(cost) as [ResourceId, number][])
@@ -34,59 +28,30 @@ function costText(cost: Amounts): string {
     .join(' + ');
 }
 
-function MemberCard({ member }: { member: Member }) {
-  const game = useGame();
-  const { data, state } = game;
+/** What a member makes, as a short text for the table. */
+function outputText(member: Member, data: GameData): string {
   const { cell, role } = member;
-  const traits = traitsOf(cell, data);
   const { supplier } = data.colony;
-  const output =
-    role === 'producer'
-      ? t('colony.output.producer', { amount: formatValue(producerRate(cell, data)) })
-      : role === 'supplier'
-        ? t('colony.output.supplier', {
-            input: supplier.input.amount,
-            output: supplier.output.amount,
-            time: formatDuration(supplierSeconds(cell, data)),
-          })
-        : t('colony.output.defender', {
-            isotype: member.isotype ?? data.battle.isotypes[0]!.id,
-            wins: member.wins,
-          });
-  const left = (member.retiresTick - state.tick) / data.breeding.tickRate;
-  const release = data.colony.releaseAminoAcids;
-  return (
-    <li class="card member" data-testid="member" data-cell-id={cell.id}>
-      <p class="card-head">
-        <span class="cell-id">{cell.id}</span>
-        <span>{t(`lineage.${cell.lineage}`)}</span>
-        <span>{t('cell.generation', { generation: cell.generation })}</span>
-        {KEY_TRAIT[role].map((id) => (
-          <span key={id}>
-            <abbr title={t(`trait.${id}.name`)}>{t(`trait.${id}.short`)}</abbr>{' '}
-            {formatValue(traits[id] as number)}
-          </span>
-        ))}
-      </p>
-      <p class="member-line">{output}</p>
-      <p class="member-line muted">{t('colony.retiresIn', { time: formatDuration(left) })}</p>
-      <div class="actions">
-        <button
-          type="button"
-          class="button small"
-          aria-label={t('colony.releaseLabel', { id: cell.id, amount: release })}
-          onClick={() => game.dispatch({ type: 'release', cellId: cell.id })}
-        >
-          {t('colony.release', { amount: release })}
-        </button>
-      </div>
-    </li>
-  );
+  if (role === 'producer') {
+    return t('colony.output.producer', { amount: formatValue(producerRate(cell, data)) });
+  }
+  if (role === 'supplier') {
+    return t('colony.output.supplier', {
+      input: supplier.input.amount,
+      output: supplier.output.amount,
+      time: formatDuration(supplierSeconds(cell, data)),
+    });
+  }
+  return t('colony.output.defender', {
+    isotype: member.isotype ?? data.battle.isotypes[0]!.id,
+    wins: member.wins,
+  });
 }
 
-function RoleSection({ role }: { role: Role }) {
-  const game = useGame();
+function RoleSection({ game, role }: { game: GameController; role: Role }) {
   const { data, state } = game;
+  const release = data.colony.releaseAminoAcids;
+  const byId = new Map(membersIn(state, role).map((m) => [m.cell.id, m]));
   const members = membersIn(state, role);
   const slots = slotCount(state, data, role);
   const plural = t(`role.${role}.plural`);
@@ -110,11 +75,47 @@ function RoleSection({ role }: { role: Role }) {
             : t('colony.roleEmpty', { role: plural.toLowerCase() })}
         </p>
       ) : (
-        <ul class="cards members">
-          {members.map((m) => (
-            <MemberCard key={m.cell.id} member={m} />
-          ))}
-        </ul>
+        <CellTable
+          data={data}
+          caption={t('colony.tableCaption', { role: plural })}
+          columns={[
+            {
+              key: 'output',
+              header: t('table.output'),
+              render: (row) => outputText(byId.get(row.cell.id)!, data),
+            },
+            {
+              key: 'retires',
+              header: t('table.retires'),
+              title: t('table.retiresName'),
+              render: (row) =>
+                formatDuration(
+                  (byId.get(row.cell.id)!.retiresTick - state.tick) / data.breeding.tickRate,
+                ),
+            },
+          ]}
+          groups={[
+            {
+              key: role,
+              rows: members.map((m) => ({
+                cell: m.cell,
+                testId: 'member',
+                actions: (
+                  <div class="actions">
+                    <button
+                      type="button"
+                      class="button small"
+                      aria-label={t('colony.releaseLabel', { id: m.cell.id, amount: release })}
+                      onClick={() => game.dispatch({ type: 'release', cellId: m.cell.id })}
+                    >
+                      {t('colony.release', { amount: release })}
+                    </button>
+                  </div>
+                ),
+              })),
+            },
+          ]}
+        />
       )}
     </section>
   );
@@ -199,7 +200,7 @@ export function ColonyScreen() {
         {changes ? t('colony.rates', { changes }) : t('colony.noRates')}
       </p>
       {ROLES.map((role) => (
-        <RoleSection key={role} role={role} />
+        <RoleSection key={role} game={game} role={role} />
       ))}
       <Chambers />
     </section>

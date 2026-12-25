@@ -1,26 +1,16 @@
 // SPDX-FileCopyrightText: 2026 HiSch
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { expect, test, type Page } from '@playwright/test';
-
-/** With the founders, one offspring arrives about every 21.1 seconds. */
-const ONE_OFFSPRING_MS = 22_000;
-
-const chamber = (page: Page) => page.getByTestId('chamber').getByTestId('cell-card');
+import { expect, test } from '@playwright/test';
+import { assignFirst, ONE_OFFSPRING_MS, openGame } from './helpers';
 
 test.beforeEach(async ({ page }) => {
-  await page.clock.install();
-  await page.goto('./');
-  await expect(page.getByRole('heading', { name: 'Breeding pair' })).toBeVisible();
+  await openGame(page);
 });
 
 test('sends three defenders against the first wave and replays the log', async ({ page }) => {
   await page.clock.runFor(ONE_OFFSPRING_MS * 3);
-  for (let i = 0; i < 3; i++) {
-    const cell = chamber(page).first();
-    await cell.getByText('Assign').click();
-    await cell.getByRole('button', { name: /as Defender/ }).click();
-  }
+  await assignFirst(page, 3, 'Defender');
 
   await page.getByRole('link', { name: 'Battle' }).click();
   await expect(page.getByRole('heading', { name: 'Squad (3/3)' })).toBeVisible();
