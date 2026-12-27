@@ -119,5 +119,13 @@
       "region": "airways",
       "wave": 10
     }
+  },
+  "autoBattle": {
+    "minSoma": 25,
+    "projectionSeconds": 600,
+    "unlock": {
+      "region": "airways",
+      "wave": 15
+    }
   }
 }

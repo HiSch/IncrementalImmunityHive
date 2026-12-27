@@ -28,7 +28,7 @@ function median(values: number[]): number {
   return sorted[Math.floor(sorted.length / 2)]!;
 }
 
-for (const strategy of ['affinity', 'balanced'] as StrategyId[]) {
+for (const strategy of ['affinity', 'balanced', 'proliferation', 'careful'] as StrategyId[]) {
   test(`balance: ${strategy}`, () => {
     const rows: Snapshot[][] = [];
     const marks: (number | undefined)[][] = [];
@@ -61,7 +61,7 @@ for (const strategy of ['affinity', 'balanced'] as StrategyId[]) {
     }
     const lines = [`\nStrategy "${strategy}", ${SEEDS} seeds, median values`];
     lines.push(
-      'min   AFF    PRO   TOL     AA  AA/next   CYT  cells  born  breed  wave  soma  ANT    FF  won/fought  buildings',
+      'min   AFF    PRO   TOL     AA  AA/next   CYT  cells  born  breed  wave  soma  harm  coll  left  ANT    FF  won/fought  buildings',
     );
     CHECKPOINTS_MIN.forEach((m, i) => {
       const at = rows.map((r) => r[i]!).filter(Boolean);
@@ -101,6 +101,15 @@ for (const strategy of ['affinity', 'balanced'] as StrategyId[]) {
             .toFixed(0)
             .padStart(6),
           med((s) => s.soma)
+            .toFixed(0)
+            .padStart(6),
+          med((s) => s.harmony)
+            .toFixed(0)
+            .padStart(6),
+          med((s) => s.collapses)
+            .toFixed(0)
+            .padStart(6),
+          med((s) => s.defected)
             .toFixed(0)
             .padStart(6),
           med((s) => s.antigens)

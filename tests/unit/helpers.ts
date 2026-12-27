@@ -5,11 +5,21 @@ import battle from '../../data/battle.json';
 import breeding from '../../data/breeding.json';
 import colony from '../../data/colony.json';
 import pathogens from '../../data/pathogens.json';
+import story from '../../data/story.json';
+import tolerance from '../../data/tolerance.json';
 import traits from '../../data/traits.json';
 import { parseGameData, type GameData } from '../../src/core/data';
 import type { GameState } from '../../src/core/state';
 
-export const DATA: GameData = parseGameData({ traits, breeding, colony, battle, pathogens });
+export const DATA: GameData = parseGameData({
+  traits,
+  breeding,
+  colony,
+  battle,
+  pathogens,
+  tolerance,
+  story,
+});
 
 /** The state with `cleared` waves of `region` won, e.g. to unlock chambers. */
 export function withProgress(state: GameState, region = 'airways', cleared = 15): GameState {
@@ -33,6 +43,11 @@ export function rawData() {
     battle: structuredClone(battle) as Record<string, unknown>,
     pathogens: structuredClone(pathogens) as Record<string, unknown> & {
       regions: Record<string, unknown>[];
+    },
+    tolerance: structuredClone(tolerance) as Record<string, unknown>,
+    story: structuredClone(story) as Record<string, unknown> & {
+      events: Record<string, unknown>[];
+      goals: Record<string, unknown>[];
     },
   };
 }

@@ -1,0 +1,2469 @@
+{
+  "version": 4,
+  "tick": 99000,
+  "lastSeen": 1700000000000,
+  "seed": 2,
+  "rngState": [2996899363, 3414203998, 716687690, 2827917176],
+  "resources": {
+    "aminoAcids": 1.5197330578911052,
+    "cytokines": 676
+  },
+  "antigens": {
+    "viral": 209,
+    "bacterial": 23,
+    "parasitic": 0
+  },
+  "soma": 54.208333333329506,
+  "breeding": {
+    "pair": {
+      "B": {
+        "id": "B-0564",
+        "lineage": "B",
+        "generation": 236,
+        "parents": ["B-0563", "T-0560"],
+        "genome": {
+          "AFF": {
+            "alleles": [31.578003992885336, 31.10284147066994],
+            "mutations": ["drift"]
+          },
+          "STB": {
+            "alleles": [35.30915010403841, 35.30915010403841],
+            "mutations": []
+          },
+          "PRO": {
+            "alleles": [29.97884488319977, 29.97884488319977],
+            "mutations": []
+          },
+          "LIF": {
+            "alleles": [68.89562153816223, 68.89562153816223],
+            "mutations": []
+          },
+          "TGT": {
+            "alleles": ["bacterial", "bacterial"],
+            "mutations": []
+          },
+          "TOL": {
+            "alleles": [31.30676752392901, 30.72341050155228],
+            "mutations": ["cost"]
+          },
+          "NEU": {
+            "alleles": [1.0633819155395032, 1.0633819155395032],
+            "mutations": []
+          },
+          "TAG": {
+            "alleles": [0.38580729328095925, 0.38580729328095925],
+            "mutations": []
+          },
+          "CMP": {
+            "alleles": [1.9718993753194811, 1.9718993753194811],
+            "mutations": []
+          }
+        },
+        "fixed": {},
+        "mutationCount": 1,
+        "bornTick": 98735
+      },
+      "T": {
+        "id": "T-0560",
+        "lineage": "T",
+        "generation": 233,
+        "parents": ["B-0559", "T-0550"],
+        "genome": {
+          "AFF": {
+            "alleles": [31.10284147066994, 31.10284147066994],
+            "mutations": []
+          },
+          "STB": {
+            "alleles": [35.30915010403841, 35.30915010403841],
+            "mutations": []
+          },
+          "PRO": {
+            "alleles": [29.97884488319977, 29.97884488319977],
+            "mutations": []
+          },
+          "LIF": {
+            "alleles": [68.89562153816223, 68.89562153816223],
+            "mutations": []
+          },
+          "TGT": {
+            "alleles": ["bacterial", "bacterial"],
+            "mutations": []
+          },
+          "TOL": {
+            "alleles": [31.30676752392901, 31.30676752392901],
+            "mutations": []
+          },
+          "NEU": {
+            "alleles": [1.0633819155395032, 1.0633819155395032],
+            "mutations": []
+          },
+          "TAG": {
+            "alleles": [0.38580729328095925, 0.38580729328095925],
+            "mutations": []
+          },
+          "CMP": {
+            "alleles": [1.9718993753194811, 1.9718993753194811],
+            "mutations": []
+          }
+        },
+        "fixed": {},
+        "mutationCount": 0,
+        "bornTick": 98103
+      }
+    },
+    "progress": 106,
+    "chamber": [],
+    "nextSerial": 566,
+    "priming": null
+  },
+  "colony": {
+    "members": [
+      {
+        "cell": {
+          "id": "T-0343",
+          "lineage": "T",
+          "generation": 151,
+          "parents": ["B-0341", "T-0342"],
+          "genome": {
+            "AFF": {
+              "alleles": [21.579833227768532, 21.579833227768532],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [28.53594777882098, 28.53594777882098],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [23.275519611500197, 23.886240761727088],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [62.48467946262099, 62.48467946262099],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["viral", "viral"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [44.59179147821851, 48.24039494845783],
+              "mutations": ["shift"]
+            },
+            "NEU": {
+              "alleles": [0.7001050194725396, 2.524736017547548],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.49765892550349244, 0.49765892550349244],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.725778982229531, 1.6568789817392828],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 62799
+        },
+        "role": "producer",
+        "assignedTick": 62800,
+        "retiresTick": 100291,
+        "work": 0,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "T-0345",
+          "lineage": "T",
+          "generation": 152,
+          "parents": ["B-0344", "T-0342"],
+          "genome": {
+            "AFF": {
+              "alleles": [21.579833227768532, 22.57211796976625],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [28.53594777882098, 28.53594777882098],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [23.275519611500197, 23.886240761727088],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [62.48467946262099, 66.56315725157037],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["viral", "viral"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [43.22606271033874, 43.852183482726105],
+              "mutations": ["cost"]
+            },
+            "NEU": {
+              "alleles": [2.524736017547548, 0.7001050194725396],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.49765892550349244, 0.21175526864826688],
+              "mutations": ["drift"]
+            },
+            "CMP": {
+              "alleles": [1.6568789817392828, 1.6568789817392828],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 1,
+          "bornTick": 63138
+        },
+        "role": "producer",
+        "assignedTick": 63150,
+        "retiresTick": 101864,
+        "work": 0,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "T-0360",
+          "lineage": "T",
+          "generation": 158,
+          "parents": ["B-0359", "T-0358"],
+          "genome": {
+            "AFF": {
+              "alleles": [22.360581814218303, 22.360581814218303],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [29.424181292206036, 29.424181292206036],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [23.886240761727088, 23.886240761727088],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [64.84748920984566, 62.48467946262099],
+              "mutations": ["drift"]
+            },
+            "TGT": {
+              "alleles": ["viral", "viral"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [42.38265021855477, 42.694961454719305],
+              "mutations": ["cost", "cost"]
+            },
+            "NEU": {
+              "alleles": [0.7001050194725396, 0.5987499842420222],
+              "mutations": ["drift"]
+            },
+            "TAG": {
+              "alleles": [0.2963051851838828, 0.49765892550349244],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.725778982229531, 1.725778982229531],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 2,
+          "bornTick": 65673
+        },
+        "role": "producer",
+        "assignedTick": 65700,
+        "retiresTick": 103900,
+        "work": 0,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "T-0368",
+          "lineage": "T",
+          "generation": 161,
+          "parents": ["B-0359", "T-0367"],
+          "genome": {
+            "AFF": {
+              "alleles": [23.033937409706404, 22.360581814218303],
+              "mutations": ["drift"]
+            },
+            "STB": {
+              "alleles": [29.424181292206036, 29.424181292206036],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [23.56402101814746, 23.886240761727088],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [62.48467946262099, 67.90099026751705],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["viral", "viral"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [41.85071625566343, 40.95615106908372],
+              "mutations": ["cost", "cost", "cost"]
+            },
+            "NEU": {
+              "alleles": [0.7001050194725396, 0.81117100995034],
+              "mutations": ["drift"]
+            },
+            "TAG": {
+              "alleles": [0.2963051851838828, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.668777343258262, 1.725778982229531],
+              "mutations": ["drift"]
+            }
+          },
+          "fixed": {},
+          "mutationCount": 3,
+          "bornTick": 67024
+        },
+        "role": "producer",
+        "assignedTick": 67050,
+        "retiresTick": 106166,
+        "work": 0,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "B-0380",
+          "lineage": "B",
+          "generation": 168,
+          "parents": ["B-0379", "T-0378"],
+          "genome": {
+            "AFF": {
+              "alleles": [22.57211796976625, 22.57211796976625],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [29.846028838958578, 29.846028838958578],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [25.085091265197835, 25.085091265197835],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [62.48467946262099, 67.83652867446654],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["viral", "generalist"],
+              "mutations": ["flip"]
+            },
+            "TOL": {
+              "alleles": [41.89518272987334, 41.802282472723164],
+              "mutations": ["cost", "cost"]
+            },
+            "NEU": {
+              "alleles": [0.7001050194725396, 0.7001050194725396],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.2963051851838828, 0.7588631855323913],
+              "mutations": ["drift"]
+            },
+            "CMP": {
+              "alleles": [1.725778982229531, 1.725778982229531],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 2,
+          "bornTick": 69036
+        },
+        "role": "producer",
+        "assignedTick": 69050,
+        "retiresTick": 108146,
+        "work": 0,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "B-0390",
+          "lineage": "B",
+          "generation": 170,
+          "parents": ["B-0387", "T-0382"],
+          "genome": {
+            "AFF": {
+              "alleles": [22.57211796976625, 22.57211796976625],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [29.846028838958578, 29.846028838958578],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [25.085091265197835, 25.085091265197835],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [62.48467946262099, 62.48467946262099],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["viral", "viral"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [41.48371826473158, 42.373219443659764],
+              "mutations": []
+            },
+            "NEU": {
+              "alleles": [0.7001050194725396, 0.7001050194725396],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.2963051851838828, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.7598615208640698, 1.8469032751396302],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 70706
+        },
+        "role": "producer",
+        "assignedTick": 70750,
+        "retiresTick": 108241,
+        "work": 0,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "T-0428",
+          "lineage": "T",
+          "generation": 187,
+          "parents": ["B-0427", "T-0425"],
+          "genome": {
+            "AFF": {
+              "alleles": [24.796243437658983, 25.071852345298964],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [29.846028838958578, 29.846028838958578],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [25.55220137787982, 28.111046624276778],
+              "mutations": ["drift"]
+            },
+            "LIF": {
+              "alleles": [67.83652867446654, 67.83652867446654],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["viral", "viral"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [39.09518577426206, 37.78678039269289],
+              "mutations": ["cost"]
+            },
+            "NEU": {
+              "alleles": [1.1390094751492144, 1.1390094751492144],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.2963051851838828, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.905535104312003, 1.905535104312003],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 1,
+          "bornTick": 76985
+        },
+        "role": "producer",
+        "assignedTick": 77000,
+        "retiresTick": 117702,
+        "work": 0,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "T-0461",
+          "lineage": "T",
+          "generation": 197,
+          "parents": ["B-0452", "T-0453"],
+          "genome": {
+            "AFF": {
+              "alleles": [25.071852345298964, 24.813670959416765],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [32.359194353409094, 29.846028838958578],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [29.966806297469873, 28.286239349097002],
+              "mutations": ["drift"]
+            },
+            "LIF": {
+              "alleles": [67.83652867446654, 67.83652867446654],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["viral", "viral"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [35.898679585778154, 35.75200066505931],
+              "mutations": ["cost"]
+            },
+            "NEU": {
+              "alleles": [1.1390094751492144, 1.1390094751492144],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.2963051851838828, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.9718993753194811, 1.9718993753194811],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 1,
+          "bornTick": 82293
+        },
+        "role": "producer",
+        "assignedTick": 82300,
+        "retiresTick": 123002,
+        "work": 0,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "B-0501",
+          "lineage": "B",
+          "generation": 213,
+          "parents": ["B-0500", "T-0498"],
+          "genome": {
+            "AFF": {
+              "alleles": [27.475410705991077, 28.512231415044504],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [34.29761345759033, 34.29761345759033],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 28.929022604599584],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.83854342298582, 68.89562153816223],
+              "mutations": ["drift"]
+            },
+            "TGT": {
+              "alleles": ["bacterial", "bacterial"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [27.399284872750286, 33.53282592649339],
+              "mutations": ["cost"]
+            },
+            "NEU": {
+              "alleles": [0.9912115320563317, 0.8609848156571389],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.38580729328095925, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [2.0772397125139834, 2.1392624394968154],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 1,
+          "bornTick": 88692
+        },
+        "role": "defender",
+        "assignedTick": 88700,
+        "retiresTick": 111739,
+        "work": 0,
+        "isotype": "IgG",
+        "wins": 12,
+        "fought": ["bacterial"]
+      },
+      {
+        "cell": {
+          "id": "T-0508",
+          "lineage": "T",
+          "generation": 216,
+          "parents": ["B-0500", "T-0507"],
+          "genome": {
+            "AFF": {
+              "alleles": [27.475410705991077, 28.512231415044504],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [35.31355551313608, 34.29761345759033],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 28.929022604599584],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [66.62916391948238, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["bacterial", "generalist"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [33.50513346440857, 28.381313653779216],
+              "mutations": []
+            },
+            "NEU": {
+              "alleles": [0.9912115320563317, 0.8609848156571389],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.38580729328095925, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.9718993753194811, 1.9718993753194811],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 89805
+        },
+        "role": "producer",
+        "assignedTick": 89850,
+        "retiresTick": 130507,
+        "work": 0,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "T-0510",
+          "lineage": "T",
+          "generation": 217,
+          "parents": ["B-0509", "T-0507"],
+          "genome": {
+            "AFF": {
+              "alleles": [28.512231415044504, 28.512231415044504],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [34.29761345759033, 34.29761345759033],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 28.929022604599584],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["bacterial", "bacterial"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [28.381313653779216, 28.381313653779216],
+              "mutations": []
+            },
+            "NEU": {
+              "alleles": [0.8609848156571389, 0.8609848156571389],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.38580729328095925, 0.38580729328095925],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.9718993753194811, 1.9718993753194811],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 90124
+        },
+        "role": "producer",
+        "assignedTick": 90150,
+        "retiresTick": 131487,
+        "work": 0,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "T-0511",
+          "lineage": "T",
+          "generation": 217,
+          "parents": ["B-0509", "T-0507"],
+          "genome": {
+            "AFF": {
+              "alleles": [28.512231415044504, 28.512231415044504],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [34.29761345759033, 34.29761345759033],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 28.929022604599584],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["generalist", "bacterial"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [30.021297514555044, 28.381313653779216],
+              "mutations": ["shift"]
+            },
+            "NEU": {
+              "alleles": [0.8609848156571389, 0.8609848156571389],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.2963051851838828, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.9718993753194811, 1.9718993753194811],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 90284
+        },
+        "role": "defender",
+        "assignedTick": 90300,
+        "retiresTick": 120967,
+        "work": 0,
+        "isotype": "IgG",
+        "wins": 10,
+        "fought": ["bacterial"]
+      },
+      {
+        "cell": {
+          "id": "T-0512",
+          "lineage": "T",
+          "generation": 217,
+          "parents": ["B-0509", "T-0507"],
+          "genome": {
+            "AFF": {
+              "alleles": [28.512231415044504, 28.512231415044504],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [34.29761345759033, 34.29761345759033],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 28.929022604599584],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["generalist", "generalist"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [33.50513346440857, 28.381313653779216],
+              "mutations": []
+            },
+            "NEU": {
+              "alleles": [0.8609848156571389, 0.8609848156571389],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.38580729328095925, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.9718993753194811, 1.9718993753194811],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 90444
+        },
+        "role": "defender",
+        "assignedTick": 90450,
+        "retiresTick": 121076,
+        "work": 0,
+        "isotype": "IgG",
+        "wins": 9,
+        "fought": ["bacterial"]
+      },
+      {
+        "cell": {
+          "id": "B-0513",
+          "lineage": "B",
+          "generation": 217,
+          "parents": ["B-0509", "T-0507"],
+          "genome": {
+            "AFF": {
+              "alleles": [28.512231415044504, 28.512231415044504],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [34.29761345759033, 34.29761345759033],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 28.929022604599584],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [66.62916391948238, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["bacterial", "generalist"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [33.50513346440857, 28.381313653779216],
+              "mutations": []
+            },
+            "NEU": {
+              "alleles": [0.8609848156571389, 0.8609848156571389],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.38580729328095925, 0.38580729328095925],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.9718993753194811, 1.9718993753194811],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 90604
+        },
+        "role": "defender",
+        "assignedTick": 90650,
+        "retiresTick": 120725,
+        "work": 0,
+        "isotype": "IgG",
+        "wins": 9,
+        "fought": ["bacterial"]
+      },
+      {
+        "cell": {
+          "id": "T-0514",
+          "lineage": "T",
+          "generation": 217,
+          "parents": ["B-0509", "T-0507"],
+          "genome": {
+            "AFF": {
+              "alleles": [28.512231415044504, 28.512231415044504],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [34.29761345759033, 34.29761345759033],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 28.929022604599584],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [66.62916391948238, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["generalist", "generalist"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [27.76925186801236, 28.381313653779216],
+              "mutations": ["cost"]
+            },
+            "NEU": {
+              "alleles": [1.1600895306095482, 0.8609848156571389],
+              "mutations": ["drift"]
+            },
+            "TAG": {
+              "alleles": [0.38580729328095925, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [2.0772397125139834, 1.9718993753194811],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 1,
+          "bornTick": 90764
+        },
+        "role": "defender",
+        "assignedTick": 90800,
+        "retiresTick": 124141,
+        "work": 0,
+        "isotype": "IgG",
+        "wins": 9,
+        "fought": ["bacterial"]
+      },
+      {
+        "cell": {
+          "id": "T-0515",
+          "lineage": "T",
+          "generation": 217,
+          "parents": ["B-0509", "T-0507"],
+          "genome": {
+            "AFF": {
+              "alleles": [28.512231415044504, 28.512231415044504],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [34.29761345759033, 34.29761345759033],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 28.929022604599584],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [66.62916391948238, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["generalist", "generalist"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [28.381313653779216, 28.381313653779216],
+              "mutations": []
+            },
+            "NEU": {
+              "alleles": [0.8609848156571389, 0.8609848156571389],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.38580729328095925, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.9718993753194811, 1.9718993753194811],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 90924
+        },
+        "role": "defender",
+        "assignedTick": 90950,
+        "retiresTick": 124262,
+        "work": 0,
+        "isotype": "IgG",
+        "wins": 9,
+        "fought": ["bacterial"]
+      },
+      {
+        "cell": {
+          "id": "B-0519",
+          "lineage": "B",
+          "generation": 219,
+          "parents": ["B-0518", "T-0516"],
+          "genome": {
+            "AFF": {
+              "alleles": [28.91761365178971, 28.512231415044504],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [34.29761345759033, 34.29761345759033],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 28.929022604599584],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["generalist", "generalist"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [32.55077788035851, 27.098624731006566],
+              "mutations": []
+            },
+            "NEU": {
+              "alleles": [0.8609848156571389, 0.8609848156571389],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.38580729328095925, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [2.1577066114172343, 1.9782478056848052],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 91564
+        },
+        "role": "defender",
+        "assignedTick": 91600,
+        "retiresTick": 125340,
+        "work": 0,
+        "isotype": "IgG",
+        "wins": 6,
+        "fought": ["bacterial"]
+      },
+      {
+        "cell": {
+          "id": "B-0520",
+          "lineage": "B",
+          "generation": 219,
+          "parents": ["B-0518", "T-0516"],
+          "genome": {
+            "AFF": {
+              "alleles": [28.91761365178971, 28.512231415044504],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [34.29761345759033, 34.29761345759033],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 28.929022604599584],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 86.37119825696573],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["bacterial", "bacterial"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [32.55077788035851, 27.098624731006566],
+              "mutations": []
+            },
+            "NEU": {
+              "alleles": [0.8609848156571389, 0.8609848156571389],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.38580729328095925, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.9718993753194811, 1.9782478056848052],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 91724
+        },
+        "role": "defender",
+        "assignedTick": 91750,
+        "retiresTick": 129708,
+        "work": 0,
+        "isotype": "IgG",
+        "wins": 6,
+        "fought": ["bacterial"]
+      },
+      {
+        "cell": {
+          "id": "T-0521",
+          "lineage": "T",
+          "generation": 219,
+          "parents": ["B-0518", "T-0516"],
+          "genome": {
+            "AFF": {
+              "alleles": [29.033103122562157, 29.033103122562157],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [34.29761345759033, 34.29761345759033],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 28.929022604599584],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["generalist", "generalist"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [31.8088709670119, 32.55077788035851],
+              "mutations": []
+            },
+            "NEU": {
+              "alleles": [0.8609848156571389, 0.8609848156571389],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.2963051851838828, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.9718993753194811, 2.0772397125139834],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 91884
+        },
+        "role": "producer",
+        "assignedTick": 91900,
+        "retiresTick": 133237,
+        "work": 0,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "T-0528",
+          "lineage": "T",
+          "generation": 220,
+          "parents": ["B-0518", "T-0527"],
+          "genome": {
+            "AFF": {
+              "alleles": [29.033103122562157, 29.033103122562157],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [34.29761345759033, 34.29761345759033],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 28.929022604599584],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [66.99119377159514, 84.34362021833658],
+              "mutations": ["drift"]
+            },
+            "TGT": {
+              "alleles": ["bacterial", "bacterial"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [32.55077788035851, 30.411535716382787],
+              "mutations": ["cost", "cost"]
+            },
+            "NEU": {
+              "alleles": [0.8609848156571389, 1.0633819155395032],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.2963051851838828, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [2.500119325332344, 2.1577066114172343],
+              "mutations": ["drift"]
+            }
+          },
+          "fixed": {},
+          "mutationCount": 2,
+          "bornTick": 93004
+        },
+        "role": "defender",
+        "assignedTick": 93050,
+        "retiresTick": 134000,
+        "work": 0,
+        "isotype": "IgG",
+        "wins": 3,
+        "fought": ["bacterial"]
+      },
+      {
+        "cell": {
+          "id": "B-0529",
+          "lineage": "B",
+          "generation": 220,
+          "parents": ["B-0518", "T-0527"],
+          "genome": {
+            "AFF": {
+              "alleles": [28.91761365178971, 29.033103122562157],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [34.29761345759033, 34.29761345759033],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 28.929022604599584],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 84.34362021833658],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["bacterial", "generalist"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [31.8088709670119, 31.57315409259172],
+              "mutations": []
+            },
+            "NEU": {
+              "alleles": [0.8609848156571389, 1.0633819155395032],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.2963051851838828, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [2.1577066114172343, 2.1577066114172343],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 93164
+        },
+        "role": "producer",
+        "assignedTick": 93200,
+        "retiresTick": 139172,
+        "work": 0,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "T-0536",
+          "lineage": "T",
+          "generation": 222,
+          "parents": ["B-0518", "T-0535"],
+          "genome": {
+            "AFF": {
+              "alleles": [28.91761365178971, 30.032725905999527],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [34.29761345759033, 34.29761345759033],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 28.929022604599584],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["bacterial", "bacterial"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [32.55077788035851, 31.8088709670119],
+              "mutations": []
+            },
+            "NEU": {
+              "alleles": [0.8609848156571389, 0.8609848156571389],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.38580729328095925, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.9718993753194811, 1.9718993753194811],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 94284
+        },
+        "role": "supplier",
+        "assignedTick": 94300,
+        "retiresTick": 135637,
+        "work": 27,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "T-0537",
+          "lineage": "T",
+          "generation": 222,
+          "parents": ["B-0518", "T-0535"],
+          "genome": {
+            "AFF": {
+              "alleles": [29.033103122562157, 29.033103122562157],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [34.29761345759033, 34.29761345759033],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 28.929022604599584],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["bacterial", "bacterial"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [31.8088709670119, 30.836167331959587],
+              "mutations": []
+            },
+            "NEU": {
+              "alleles": [0.8609848156571389, 1.0633819155395032],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.38580729328095925, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.9718993753194811, 2.1577066114172343],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 94444
+        },
+        "role": "supplier",
+        "assignedTick": 94450,
+        "retiresTick": 135787,
+        "work": 15,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "T-0538",
+          "lineage": "T",
+          "generation": 222,
+          "parents": ["B-0518", "T-0535"],
+          "genome": {
+            "AFF": {
+              "alleles": [28.91761365178971, 30.032725905999527],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [34.29761345759033, 34.29761345759033],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 28.929022604599584],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["generalist", "bacterial"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [32.55077788035851, 31.8088709670119],
+              "mutations": []
+            },
+            "NEU": {
+              "alleles": [0.8609848156571389, 1.0633819155395032],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.2963051851838828, 0.38580729328095925],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.9718993753194811, 2.1577066114172343],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 94604
+        },
+        "role": "supplier",
+        "assignedTick": 94650,
+        "retiresTick": 135987,
+        "work": 4,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "T-0539",
+          "lineage": "T",
+          "generation": 222,
+          "parents": ["B-0518", "T-0535"],
+          "genome": {
+            "AFF": {
+              "alleles": [29.033103122562157, 29.033103122562157],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [34.29761345759033, 34.29761345759033],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 28.929022604599584],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["generalist", "bacterial"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [31.8088709670119, 30.18039796699304],
+              "mutations": ["cost"]
+            },
+            "NEU": {
+              "alleles": [0.8609848156571389, 0.6429284289479257],
+              "mutations": ["drift"]
+            },
+            "TAG": {
+              "alleles": [0.2963051851838828, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [2.1577066114172343, 1.9718993753194811],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 1,
+          "bornTick": 94764
+        },
+        "role": "supplier",
+        "assignedTick": 94800,
+        "retiresTick": 136137,
+        "work": 37,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "T-0540",
+          "lineage": "T",
+          "generation": 222,
+          "parents": ["B-0518", "T-0535"],
+          "genome": {
+            "AFF": {
+              "alleles": [29.033103122562157, 28.779623127542422],
+              "mutations": ["drift"]
+            },
+            "STB": {
+              "alleles": [34.29761345759033, 34.29761345759033],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 28.929022604599584],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["generalist", "bacterial"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [31.8088709670119, 30.50276797619881],
+              "mutations": ["cost"]
+            },
+            "NEU": {
+              "alleles": [0.8609848156571389, 1.0633819155395032],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.2963051851838828, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [2.1577066114172343, 2.1577066114172343],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 1,
+          "bornTick": 94924
+        },
+        "role": "supplier",
+        "assignedTick": 94950,
+        "retiresTick": 136287,
+        "work": 37,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "T-0551",
+          "lineage": "T",
+          "generation": 231,
+          "parents": ["B-0546", "T-0550"],
+          "genome": {
+            "AFF": {
+              "alleles": [30.032725905999527, 31.10284147066994],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [35.30915010403841, 35.30915010403841],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 29.97884488319977],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["bacterial", "bacterial"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [29.436457338393666, 31.30676752392901],
+              "mutations": ["cost"]
+            },
+            "NEU": {
+              "alleles": [0.8414143972098829, 1.0633819155395032],
+              "mutations": ["drift"]
+            },
+            "TAG": {
+              "alleles": [0.38580729328095925, 0.38580729328095925],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.9718993753194811, 1.9718993753194811],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 1,
+          "bornTick": 96678
+        },
+        "role": "defender",
+        "assignedTick": 96700,
+        "retiresTick": 138037,
+        "work": 0,
+        "isotype": "IgG",
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "T-0552",
+          "lineage": "T",
+          "generation": 231,
+          "parents": ["B-0546", "T-0550"],
+          "genome": {
+            "AFF": {
+              "alleles": [30.032725905999527, 31.10284147066994],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [35.30915010403841, 35.23781366683542],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 29.97884488319977],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["bacterial", "bacterial"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [30.78960921149701, 29.88910612714244],
+              "mutations": ["cost"]
+            },
+            "NEU": {
+              "alleles": [0.8609848156571389, 0.8609848156571389],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.2963051851838828, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.7653422409668567, 1.9718993753194811],
+              "mutations": ["drift"]
+            }
+          },
+          "fixed": {},
+          "mutationCount": 1,
+          "bornTick": 96837
+        },
+        "role": "defender",
+        "assignedTick": 96850,
+        "retiresTick": 138187,
+        "work": 0,
+        "isotype": "IgG",
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "T-0553",
+          "lineage": "T",
+          "generation": 231,
+          "parents": ["B-0546", "T-0550"],
+          "genome": {
+            "AFF": {
+              "alleles": [30.032725905999527, 31.10284147066994],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [35.30915010403841, 35.30915010403841],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [28.929022604599584, 29.97884488319977],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["bacterial", "bacterial"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [31.055138329742476, 31.30676752392901],
+              "mutations": ["cost"]
+            },
+            "NEU": {
+              "alleles": [1.0633819155395032, 0.8609848156571389],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.2963051851838828, 0.2963051851838828],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [2.0933998120948676, 1.9718993753194811],
+              "mutations": ["drift"]
+            }
+          },
+          "fixed": {},
+          "mutationCount": 1,
+          "bornTick": 96996
+        },
+        "role": "producer",
+        "assignedTick": 97000,
+        "retiresTick": 138337,
+        "work": 0,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "B-0555",
+          "lineage": "B",
+          "generation": 232,
+          "parents": ["B-0554", "T-0550"],
+          "genome": {
+            "AFF": {
+              "alleles": [30.032725905999527, 30.032725905999527],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [35.23781366683542, 35.30915010403841],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [29.97884488319977, 29.97884488319977],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["bacterial", "bacterial"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [31.30676752392901, 30.581942523422185],
+              "mutations": ["cost"]
+            },
+            "NEU": {
+              "alleles": [1.2005228225141766, 0.8609848156571389],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.2963051851838828, 0.38580729328095925],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.9718993753194811, 2.2163454031571748],
+              "mutations": ["drift"]
+            }
+          },
+          "fixed": {},
+          "mutationCount": 1,
+          "bornTick": 97313
+        },
+        "role": "producer",
+        "assignedTick": 97350,
+        "retiresTick": 138687,
+        "work": 0,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "T-0556",
+          "lineage": "T",
+          "generation": 232,
+          "parents": ["B-0554", "T-0550"],
+          "genome": {
+            "AFF": {
+              "alleles": [30.032725905999527, 30.032725905999527],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [35.23781366683542, 35.30915010403841],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [29.97884488319977, 29.97884488319977],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["bacterial", "bacterial"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [30.835536777740344, 32.51400609937264],
+              "mutations": ["shift", "cost"]
+            },
+            "NEU": {
+              "alleles": [1.2005228225141766, 3.058599900081754],
+              "mutations": ["leap"]
+            },
+            "TAG": {
+              "alleles": [0.2963051851838828, 0.38580729328095925],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.9718993753194811, 1.9718993753194811],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 1,
+          "bornTick": 97471
+        },
+        "role": "producer",
+        "assignedTick": 97500,
+        "retiresTick": 138837,
+        "work": 0,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      },
+      {
+        "cell": {
+          "id": "T-0557",
+          "lineage": "T",
+          "generation": 232,
+          "parents": ["B-0554", "T-0550"],
+          "genome": {
+            "AFF": {
+              "alleles": [30.032725905999527, 31.10284147066994],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [35.23781366683542, 35.30915010403841],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [29.97884488319977, 29.97884488319977],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["bacterial", "bacterial"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [29.026210295967758, 31.30676752392901],
+              "mutations": []
+            },
+            "NEU": {
+              "alleles": [1.2005228225141766, 0.8609848156571389],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.2963051851838828, 0.38580729328095925],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.9718993753194811, 1.9718993753194811],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 97629
+        },
+        "role": "producer",
+        "assignedTick": 97650,
+        "retiresTick": 138987,
+        "work": 0,
+        "isotype": null,
+        "wins": 0,
+        "fought": []
+      }
+    ],
+    "buildings": {
+      "selectionChamber": 9,
+      "nutrientDucts": 14,
+      "signalLab": 12,
+      "follicleBarracks": 8,
+      "screeningStation": 1
+    },
+    "memory": [
+      {
+        "id": "T-0037",
+        "families": ["viral"],
+        "retiredTick": 19811
+      },
+      {
+        "id": "T-0039",
+        "families": ["viral"],
+        "retiredTick": 19905
+      },
+      {
+        "id": "B-0040",
+        "families": ["viral"],
+        "retiredTick": 19952
+      },
+      {
+        "id": "T-0038",
+        "families": ["viral"],
+        "retiredTick": 20005
+      },
+      {
+        "id": "B-0042",
+        "families": ["viral"],
+        "retiredTick": 20184
+      },
+      {
+        "id": "B-0409",
+        "families": ["viral", "bacterial"],
+        "retiredTick": 90270
+      },
+      {
+        "id": "B-0412",
+        "families": ["viral", "bacterial"],
+        "retiredTick": 90329
+      },
+      {
+        "id": "B-0415",
+        "families": ["viral", "bacterial"],
+        "retiredTick": 90384
+      },
+      {
+        "id": "B-0416",
+        "families": ["viral", "bacterial"],
+        "retiredTick": 90457
+      },
+      {
+        "id": "T-0421",
+        "families": ["viral", "bacterial"],
+        "retiredTick": 90506
+      },
+      {
+        "id": "T-0423",
+        "families": ["viral", "bacterial"],
+        "retiredTick": 90548
+      },
+      {
+        "id": "T-0424",
+        "families": ["viral", "bacterial"],
+        "retiredTick": 90568
+      },
+      {
+        "id": "B-0426",
+        "families": ["viral", "bacterial"],
+        "retiredTick": 90611
+      }
+    ]
+  },
+  "archive": {
+    "blueprints": [
+      {
+        "cell": {
+          "id": "B-0563",
+          "lineage": "B",
+          "generation": 235,
+          "parents": ["B-0561", "T-0560"],
+          "genome": {
+            "AFF": {
+              "alleles": [31.10284147066994, 31.10284147066994],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [35.30915010403841, 35.30915010403841],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [29.97884488319977, 29.97884488319977],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["bacterial", "bacterial"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [34.61842831474496, 31.30676752392901],
+              "mutations": ["shift"]
+            },
+            "NEU": {
+              "alleles": [1.0962689582258465, 1.0633819155395032],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.38580729328095925, 0.38580729328095925],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.9718993753194811, 1.9718993753194811],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 0,
+          "bornTick": 98577
+        },
+        "pinned": false,
+        "archivedTick": 98750
+      },
+      {
+        "cell": {
+          "id": "B-0561",
+          "lineage": "B",
+          "generation": 234,
+          "parents": ["B-0559", "T-0560"],
+          "genome": {
+            "AFF": {
+              "alleles": [30.032725905999527, 31.10284147066994],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [35.30915010403841, 35.30915010403841],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [29.97884488319977, 29.97884488319977],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["bacterial", "bacterial"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [30.917106330860406, 31.30676752392901],
+              "mutations": ["cost"]
+            },
+            "NEU": {
+              "alleles": [1.0633819155395032, 1.0962689582258465],
+              "mutations": ["drift"]
+            },
+            "TAG": {
+              "alleles": [0.38580729328095925, 0.38580729328095925],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.9718993753194811, 1.9718993753194811],
+              "mutations": []
+            }
+          },
+          "fixed": {},
+          "mutationCount": 1,
+          "bornTick": 98261
+        },
+        "pinned": false,
+        "archivedTick": 98600
+      },
+      {
+        "cell": {
+          "id": "B-0559",
+          "lineage": "B",
+          "generation": 232,
+          "parents": ["B-0554", "T-0550"],
+          "genome": {
+            "AFF": {
+              "alleles": [30.032725905999527, 31.10284147066994],
+              "mutations": []
+            },
+            "STB": {
+              "alleles": [35.23781366683542, 35.30915010403841],
+              "mutations": []
+            },
+            "PRO": {
+              "alleles": [29.97884488319977, 29.97884488319977],
+              "mutations": []
+            },
+            "LIF": {
+              "alleles": [68.89562153816223, 68.89562153816223],
+              "mutations": []
+            },
+            "TGT": {
+              "alleles": ["bacterial", "bacterial"],
+              "mutations": []
+            },
+            "TOL": {
+              "alleles": [31.30676752392901, 28.917818626156077],
+              "mutations": ["cost"]
+            },
+            "NEU": {
+              "alleles": [1.2005228225141766, 1.0633819155395032],
+              "mutations": []
+            },
+            "TAG": {
+              "alleles": [0.38580729328095925, 0.38580729328095925],
+              "mutations": []
+            },
+            "CMP": {
+              "alleles": [1.9718993753194811, 3.0258050626143813],
+              "mutations": ["leap"]
+            }
+          },
+          "fixed": {},
+          "mutationCount": 1,
+          "bornTick": 97945
+        },
+        "pinned": false,
+        "archivedTick": 98300
+      }
+    ]
+  },
+  "battle": {
+    "regions": {
+      "airways": {
+        "cleared": 15,
+        "resistance": {},
+        "driftTick": 76850
+      },
+      "lungs": {
+        "cleared": 8,
+        "resistance": {
+          "viral": 0.3,
+          "bacterial": 0.3
+        },
+        "driftTick": 0
+      }
+    },
+    "readyTick": 99950,
+    "last": {
+      "input": {
+        "region": "lungs",
+        "wave": 9,
+        "seed": 1063806576,
+        "squad": [
+          {
+            "id": "T-0479",
+            "isotype": "IgG",
+            "affinity": 26.14454083270392,
+            "stability": 32.359194353409094,
+            "profile": "bacterial",
+            "tolerance": 35.13714548503049,
+            "neutralization": 1.9824230641126634,
+            "tagging": 0.5926103703677656,
+            "complement": 3.8264786895364526,
+            "oldStrain": false,
+            "memoryBonus": 0.08
+          },
+          {
+            "id": "T-0488",
+            "isotype": "IgG",
+            "affinity": 26.14454083270392,
+            "stability": 32.521730479644596,
+            "profile": "bacterial",
+            "tolerance": 31.92454777355306,
+            "neutralization": 1.7036836972460152,
+            "tagging": 0.5926103703677656,
+            "complement": 3.9437987506389622,
+            "oldStrain": false,
+            "memoryBonus": 0.08
+          },
+          {
+            "id": "B-0501",
+            "isotype": "IgG",
+            "affinity": 27.99382106051779,
+            "stability": 34.29761345759033,
+            "profile": "bacterial",
+            "tolerance": 27.399284872750286,
+            "neutralization": 1.8521963477134706,
+            "tagging": 0.682112478464842,
+            "complement": 4.216502152010799,
+            "oldStrain": false,
+            "memoryBonus": 0.08
+          },
+          {
+            "id": "T-0511",
+            "isotype": "IgG",
+            "affinity": 28.512231415044504,
+            "stability": 34.29761345759033,
+            "profile": "bacterial",
+            "tolerance": 28.381313653779216,
+            "neutralization": 1.7219696313142778,
+            "tagging": 0.5926103703677656,
+            "complement": 3.9437987506389622,
+            "oldStrain": false,
+            "memoryBonus": 0.08
+          },
+          {
+            "id": "T-0512",
+            "isotype": "IgG",
+            "affinity": 28.512231415044504,
+            "stability": 34.29761345759033,
+            "profile": "generalist",
+            "tolerance": 28.381313653779216,
+            "neutralization": 1.7219696313142778,
+            "tagging": 0.682112478464842,
+            "complement": 3.9437987506389622,
+            "oldStrain": false,
+            "memoryBonus": 0.08
+          },
+          {
+            "id": "B-0513",
+            "isotype": "IgG",
+            "affinity": 28.512231415044504,
+            "stability": 34.29761345759033,
+            "profile": "bacterial",
+            "tolerance": 28.381313653779216,
+            "neutralization": 1.7219696313142778,
+            "tagging": 0.7716145865619185,
+            "complement": 3.9437987506389622,
+            "oldStrain": false,
+            "memoryBonus": 0.08
+          },
+          {
+            "id": "T-0514",
+            "isotype": "IgG",
+            "affinity": 28.512231415044504,
+            "stability": 34.29761345759033,
+            "profile": "generalist",
+            "tolerance": 27.76925186801236,
+            "neutralization": 2.021074346266687,
+            "tagging": 0.682112478464842,
+            "complement": 4.049139087833464,
+            "oldStrain": false,
+            "memoryBonus": 0.08
+          },
+          {
+            "id": "T-0515",
+            "isotype": "IgG",
+            "affinity": 28.512231415044504,
+            "stability": 34.29761345759033,
+            "profile": "generalist",
+            "tolerance": 28.381313653779216,
+            "neutralization": 1.7219696313142778,
+            "tagging": 0.682112478464842,
+            "complement": 3.9437987506389622,
+            "oldStrain": false,
+            "memoryBonus": 0.08
+          },
+          {
+            "id": "B-0519",
+            "isotype": "IgG",
+            "affinity": 28.71492253341711,
+            "stability": 34.29761345759033,
+            "profile": "generalist",
+            "tolerance": 27.098624731006566,
+            "neutralization": 1.7219696313142778,
+            "tagging": 0.682112478464842,
+            "complement": 4.13595441710204,
+            "oldStrain": false,
+            "memoryBonus": 0.08
+          },
+          {
+            "id": "B-0520",
+            "isotype": "IgG",
+            "affinity": 28.71492253341711,
+            "stability": 34.29761345759033,
+            "profile": "bacterial",
+            "tolerance": 27.098624731006566,
+            "neutralization": 1.7219696313142778,
+            "tagging": 0.682112478464842,
+            "complement": 3.9501471810042865,
+            "oldStrain": false,
+            "memoryBonus": 0.08
+          },
+          {
+            "id": "T-0528",
+            "isotype": "IgG",
+            "affinity": 29.033103122562157,
+            "stability": 34.29761345759033,
+            "profile": "bacterial",
+            "tolerance": 30.411535716382787,
+            "neutralization": 1.9243667311966421,
+            "tagging": 0.5926103703677656,
+            "complement": 4.657825936749578,
+            "oldStrain": false,
+            "memoryBonus": 0.08
+          }
+        ],
+        "resistance": {
+          "viral": 0.3,
+          "bacterial": 0.3
+        }
+      },
+      "tick": 93950,
+      "outcome": "defeat",
+      "rewards": null,
+      "firstClear": false,
+      "friendlyHits": 24,
+      "exhausted": 11
+    },
+    "auto": {
+      "region": "airways",
+      "wave": 12
+    },
+    "autoStopped": false
+  },
+  "story": {
+    "harmony": 45.03271917590162,
+    "flags": {
+      "prologue": true,
+      "firstOffspring": true,
+      "goal.offspring": true,
+      "firstPromotion": true,
+      "goal.promote": true,
+      "firstWin": true,
+      "departure": true,
+      "goal.producers": true,
+      "goal.ducts": true,
+      "goal.squad": true,
+      "goal.firstWave": true,
+      "goal.wave3": true,
+      "firstSquad": true,
+      "firstWorker": true,
+      "colossi": true,
+      "harbourNight": true,
+      "firstDefeat": true,
+      "goal.supplier": true,
+      "goal.wave5": true,
+      "guardianFalls": true,
+      "goal.wave10": true,
+      "firstRetirement": true,
+      "firstMemory": true,
+      "strainAhead": true,
+      "restlessClones": true,
+      "unrest": true,
+      "strikeAgainstSelf": true,
+      "feverBreaks": true,
+      "act1Complete": true,
+      "farSignal": true,
+      "goal.prime": true,
+      "goal.boss": true,
+      "goal.screening": true,
+      "someoneMissing": true,
+      "collapse": true
+    },
+    "log": [
+      {
+        "id": "prologue",
+        "tick": 1
+      },
+      {
+        "id": "firstOffspring",
+        "tick": 211
+      },
+      {
+        "id": "firstPromotion",
+        "tick": 251
+      },
+      {
+        "id": "firstWin",
+        "tick": 651
+      },
+      {
+        "id": "departure",
+        "tick": 1251
+      },
+      {
+        "id": "firstSquad",
+        "tick": 1301
+      },
+      {
+        "id": "firstWorker",
+        "tick": 1501
+      },
+      {
+        "id": "colossi",
+        "tick": 1851
+      },
+      {
+        "id": "harbourNight",
+        "tick": 2751
+      },
+      {
+        "id": "firstDefeat",
+        "tick": 3051
+      },
+      {
+        "id": "guardianFalls",
+        "tick": 8751
+      },
+      {
+        "id": "firstRetirement",
+        "tick": 19811
+      },
+      {
+        "id": "firstMemory",
+        "tick": 19811
+      },
+      {
+        "id": "strainAhead",
+        "tick": 22551
+      },
+      {
+        "id": "restlessClones",
+        "tick": 73800
+      },
+      {
+        "id": "strikeAgainstSelf",
+        "tick": 75051
+      },
+      {
+        "id": "feverBreaks",
+        "tick": 76851
+      },
+      {
+        "id": "farSignal",
+        "tick": 76851
+      },
+      {
+        "id": "someoneMissing",
+        "tick": 93000
+      },
+      {
+        "id": "collapse",
+        "tick": 93951
+      }
+    ],
+    "read": 5,
+    "restUntil": 99950
+  },
+  "stats": {
+    "born": 563,
+    "promoted": 236,
+    "recycled": 210,
+    "assigned": 117,
+    "retired": 43,
+    "battles": 312,
+    "victories": 226,
+    "defeats": 86,
+    "friendlyFire": 317,
+    "primed": 1,
+    "defected": 1,
+    "collapses": 1
+  }
+}

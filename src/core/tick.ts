@@ -2,31 +2,28 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
- * The simulation step. Systems run in a fixed order (Soma Integrity, economy and
- * colony, then breeding; battles are started by commands, story follows later). Every system takes
- * `dt`, the number of ticks a step covers: 1 for the exact simulation, larger
- * for the offline projection.
+ * The simulation step. Systems run in a fixed order: tolerance and
+ * Soma Integrity, economy and colony, breeding, auto-battle, story (other
+ * battles are started by commands). A step covers `dt` ticks: 1 in the exact
+ * simulation, more in the offline projection.
  */
 
 import { breedingSystem } from './breeding';
 import { colonySystem } from './colony';
 import type { GameData } from './data';
+import { autoBattleSystem } from './engagement';
 import { Rng } from './rng';
 import type { GameState } from './state';
+import { storySystem } from './story';
+import { toleranceSystem } from './tolerance';
 
-/** Soma Integrity regenerates slowly up to its maximum. */
-function somaSystem(state: GameState, data: GameData, dt: number): GameState {
-  const { max, regenPerMinute } = data.battle.soma;
-  if (state.soma >= max) return state;
-  const soma = state.soma + (regenPerMinute * dt) / (60 * data.breeding.tickRate);
-  return { ...state, soma: Math.min(max, soma) };
-}
-
-function step(state: GameState, data: GameData, rng: Rng, dt: number): GameState {
-  let next = somaSystem(state, data, dt);
+function step(state: GameState, data: GameData, rng: Rng, dt: number, ahead = 0): GameState {
+  let next = toleranceSystem(state, data, dt);
   next = colonySystem(next, data, dt);
   next = breedingSystem(next, data, rng, dt);
-  return { ...next, tick: next.tick + dt };
+  next = autoBattleSystem(next, data, rng, ahead);
+  next = { ...next, tick: next.tick + dt };
+  return storySystem(next, data);
 }
 
 /** Runs `ticks` exact simulation steps. Pure: the generator state travels inside the game state. */
@@ -55,7 +52,7 @@ export function project(
   let left = ticks;
   while (left > 0) {
     const dt = Math.min(Math.max(1, stepTicks), left);
-    next = step(next, data, rng, dt);
+    next = step(next, data, rng, dt, left);
     left -= dt;
   }
   return { ...next, rngState: rng.state() };

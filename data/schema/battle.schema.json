@@ -17,7 +17,8 @@
     "soma",
     "rewards",
     "memory",
-    "priming"
+    "priming",
+    "autoBattle"
   ],
   "properties": {
     "$schema": {
@@ -334,6 +335,36 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1
+        },
+        "unlock": {
+          "type": "object",
+          "required": ["region", "wave"],
+          "properties": {
+            "region": {
+              "type": "string"
+            },
+            "wave": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "autoBattle": {
+      "type": "object",
+      "description": "Auto-battle repeats a cleared wave. It waits while Soma Integrity is below minSoma. In the offline projection one simulated battle stands for projectionSeconds of battles.",
+      "required": ["minSoma", "projectionSeconds"],
+      "properties": {
+        "minSoma": {
+          "type": "number",
+          "minimum": 0
+        },
+        "projectionSeconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
         },
         "unlock": {
           "type": "object",

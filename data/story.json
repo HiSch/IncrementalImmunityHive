@@ -1,0 +1,431 @@
+{
+  "$schema": "./schema/story.schema.json",
+  "events": [
+    {
+      "id": "prologue",
+      "act": 1,
+      "lines": ["narrator", "narrator", "mnemos", "mnemos"],
+      "when": [],
+      "opens": true
+    },
+    {
+      "id": "firstOffspring",
+      "act": 1,
+      "lines": ["narrator", "vela", "mnemos"],
+      "when": [
+        {
+          "type": "stat",
+          "stat": "born",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "firstPromotion",
+      "act": 1,
+      "lines": ["narrator", "mnemos", "mnemos"],
+      "when": [
+        {
+          "type": "stat",
+          "stat": "promoted",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "firstWorker",
+      "act": 1,
+      "lines": ["narrator", "mnemos"],
+      "when": [
+        {
+          "type": "role",
+          "role": "producer",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "firstSquad",
+      "act": 1,
+      "lines": ["narrator", "thal", "mnemos"],
+      "when": [
+        {
+          "type": "role",
+          "role": "defender",
+          "min": 3
+        }
+      ]
+    },
+    {
+      "id": "firstWin",
+      "act": 1,
+      "lines": ["narrator", "mnemos", "mnemos"],
+      "when": [
+        {
+          "type": "cleared",
+          "region": "airways",
+          "wave": 1
+        }
+      ]
+    },
+    {
+      "id": "firstDefeat",
+      "act": 1,
+      "lines": ["narrator", "mnemos", "mnemos"],
+      "when": [
+        {
+          "type": "stat",
+          "stat": "defeats",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "departure",
+      "act": 1,
+      "lines": ["narrator", "narrator", "mnemos", "mnemos"],
+      "when": [
+        {
+          "type": "cleared",
+          "region": "airways",
+          "wave": 3
+        }
+      ]
+    },
+    {
+      "id": "firstRetirement",
+      "act": 1,
+      "lines": ["narrator", "vela", "mnemos"],
+      "when": [
+        {
+          "type": "stat",
+          "stat": "retired",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "colossi",
+      "act": 1,
+      "lines": ["narrator", "mnemos", "thal"],
+      "when": [
+        {
+          "type": "cleared",
+          "region": "airways",
+          "wave": 5
+        }
+      ]
+    },
+    {
+      "id": "harbourNight",
+      "act": 1,
+      "lines": ["narrator", "narrator", "vela", "mnemos"],
+      "when": [
+        {
+          "type": "cleared",
+          "region": "airways",
+          "wave": 8
+        }
+      ]
+    },
+    {
+      "id": "guardianFalls",
+      "act": 1,
+      "lines": ["narrator", "thal", "mnemos"],
+      "when": [
+        {
+          "type": "cleared",
+          "region": "airways",
+          "wave": 10
+        }
+      ]
+    },
+    {
+      "id": "strainAhead",
+      "act": 1,
+      "lines": ["narrator", "mnemos", "mnemos"],
+      "when": [
+        {
+          "type": "cleared",
+          "region": "airways",
+          "wave": 14
+        }
+      ]
+    },
+    {
+      "id": "feverBreaks",
+      "act": 1,
+      "lines": ["narrator", "narrator", "mnemos", "vela"],
+      "when": [
+        {
+          "type": "cleared",
+          "region": "airways",
+          "wave": 15
+        }
+      ],
+      "sets": ["act1Complete"]
+    },
+    {
+      "id": "farSignal",
+      "act": 1,
+      "lines": ["narrator", "thal", "mnemos", "mnemos"],
+      "when": [
+        {
+          "type": "flag",
+          "flag": "act1Complete"
+        }
+      ]
+    },
+    {
+      "id": "firstMemory",
+      "act": 1,
+      "lines": ["narrator", "mnemos"],
+      "when": [
+        {
+          "type": "memoryCells",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "strikeAgainstSelf",
+      "act": 1,
+      "lines": ["narrator", "vela", "mnemos", "mnemos"],
+      "when": [
+        {
+          "type": "stat",
+          "stat": "friendlyFire",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "restlessClones",
+      "act": 1,
+      "lines": ["narrator", "mnemos", "mnemos"],
+      "when": [
+        {
+          "type": "harmonyBelow",
+          "value": 60
+        }
+      ],
+      "sets": ["unrest"]
+    },
+    {
+      "id": "someoneMissing",
+      "act": 1,
+      "lines": ["narrator", "thal", "mnemos"],
+      "when": [
+        {
+          "type": "stat",
+          "stat": "defected",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "fire",
+      "act": 1,
+      "lines": ["narrator", "vela", "mnemos"],
+      "when": [
+        {
+          "type": "harmonyBelow",
+          "value": 20
+        }
+      ]
+    },
+    {
+      "id": "quietAgain",
+      "act": 1,
+      "lines": ["narrator", "mnemos"],
+      "when": [
+        {
+          "type": "flag",
+          "flag": "unrest"
+        },
+        {
+          "type": "harmonyAtLeast",
+          "value": 65
+        }
+      ]
+    },
+    {
+      "id": "collapse",
+      "act": 1,
+      "lines": ["narrator", "narrator", "mnemos", "mnemos"],
+      "when": [
+        {
+          "type": "stat",
+          "stat": "collapses",
+          "min": 1
+        }
+      ]
+    }
+  ],
+  "goals": [
+    {
+      "id": "offspring",
+      "screen": "hive",
+      "done": [
+        {
+          "type": "stat",
+          "stat": "born",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "promote",
+      "screen": "hive",
+      "done": [
+        {
+          "type": "stat",
+          "stat": "promoted",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "producers",
+      "screen": "hive",
+      "done": [
+        {
+          "type": "role",
+          "role": "producer",
+          "min": 2
+        }
+      ],
+      "skip": {
+        "region": "airways",
+        "wave": 3
+      }
+    },
+    {
+      "id": "ducts",
+      "screen": "colony",
+      "done": [
+        {
+          "type": "building",
+          "building": "nutrientDucts",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "squad",
+      "screen": "hive",
+      "done": [
+        {
+          "type": "role",
+          "role": "defender",
+          "min": 3
+        }
+      ],
+      "skip": {
+        "region": "airways",
+        "wave": 1
+      }
+    },
+    {
+      "id": "firstWave",
+      "screen": "battle",
+      "done": [
+        {
+          "type": "cleared",
+          "region": "airways",
+          "wave": 1
+        }
+      ]
+    },
+    {
+      "id": "wave3",
+      "screen": "battle",
+      "done": [
+        {
+          "type": "cleared",
+          "region": "airways",
+          "wave": 3
+        }
+      ]
+    },
+    {
+      "id": "supplier",
+      "screen": "colony",
+      "done": [
+        {
+          "type": "building",
+          "building": "signalLab",
+          "min": 1
+        },
+        {
+          "type": "role",
+          "role": "supplier",
+          "min": 1
+        }
+      ],
+      "skip": {
+        "region": "airways",
+        "wave": 15
+      }
+    },
+    {
+      "id": "wave5",
+      "screen": "battle",
+      "done": [
+        {
+          "type": "cleared",
+          "region": "airways",
+          "wave": 5
+        }
+      ]
+    },
+    {
+      "id": "wave10",
+      "screen": "battle",
+      "done": [
+        {
+          "type": "cleared",
+          "region": "airways",
+          "wave": 10
+        }
+      ]
+    },
+    {
+      "id": "prime",
+      "screen": "hive",
+      "done": [
+        {
+          "type": "stat",
+          "stat": "primed",
+          "min": 1
+        }
+      ],
+      "skip": {
+        "region": "lungs",
+        "wave": 1
+      }
+    },
+    {
+      "id": "boss",
+      "screen": "battle",
+      "done": [
+        {
+          "type": "cleared",
+          "region": "airways",
+          "wave": 15
+        }
+      ]
+    },
+    {
+      "id": "screening",
+      "screen": "colony",
+      "done": [
+        {
+          "type": "building",
+          "building": "screeningStation",
+          "min": 1
+        }
+      ]
+    }
+  ]
+}

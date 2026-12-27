@@ -72,6 +72,21 @@
         "region": "airways",
         "wave": 1
       }
+    },
+    {
+      "id": "screeningStation",
+      "slot": "screening",
+      "start": 0,
+      "max": 1,
+      "cost": {
+        "aminoAcids": 150,
+        "cytokines": 20
+      },
+      "factor": 1,
+      "unlock": {
+        "region": "airways",
+        "wave": 15
+      }
     }
   ]
 }

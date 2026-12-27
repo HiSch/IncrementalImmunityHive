@@ -13,6 +13,7 @@ import { LocalStorageStore, MemoryStore, SaveManager } from '../../src/persisten
 import sampleV1 from './fixtures/save-v1.json';
 import sampleV2 from './fixtures/save-v2.json';
 import sampleV3 from './fixtures/save-v3.json';
+import sampleV4 from './fixtures/save-v4.json';
 import { DATA } from './helpers';
 
 function playedState() {
@@ -90,7 +91,11 @@ describe('migration', () => {
       retired: 0,
       battles: 0,
       victories: 0,
+      defeats: 0,
       friendlyFire: 0,
+      primed: 0,
+      defected: 0,
+      collapses: 0,
     });
     // Everything from version 1 is kept.
     expect(state.breeding.chamber.map((c) => c.id)).toEqual(
@@ -141,6 +146,31 @@ describe('migration', () => {
     expect(simulateBattle(last.input, DATA).outcome).toBe(last.outcome);
     const next = advance(state, 600, DATA);
     expect(next.tick).toBe(state.tick + 600);
+  });
+
+  it('adds the story, harmony and the Screening Station to a version 3 save', () => {
+    const state = migrate(structuredClone(sampleV3));
+    const fresh = createGame(1, DATA);
+    expect(state.story).toEqual(fresh.story);
+    expect(state.battle.auto).toBeNull();
+    expect(state.colony.buildings).toEqual({ ...sampleV3.colony.buildings, screeningStation: 0 });
+    expect(state.stats.defeats).toBe(sampleV3.stats.battles - sampleV3.stats.victories);
+    expect(Object.keys(state.stats).sort()).toEqual(Object.keys(fresh.stats).sort());
+    // The story catches up with everything the player has already done.
+    const next = advance(state, 1, DATA);
+    expect(next.story.log.map((e) => e.id)).toEqual(
+      expect.arrayContaining(['prologue', 'firstWin']),
+    );
+    expect(next.story.read).toBe(0);
+  });
+
+  it('loads the stored version 4 sample save with its story and auto-battle', () => {
+    const state = migrate(structuredClone(sampleV4));
+    expect(state).toEqual(sampleV4);
+    expect(state.story.flags.act1Complete).toBe(true);
+    expect(state.battle.auto).not.toBeNull();
+    const next = advance(state, 1200, DATA);
+    expect(next.stats.battles).toBeGreaterThan(state.stats.battles);
   });
 
   it('rejects damaged saves', () => {

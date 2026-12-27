@@ -6,6 +6,7 @@ import { useState } from 'preact/hooks';
 import { traitsOf } from '../core/breeding';
 import type { GameData, Trait } from '../core/data';
 import type { Antibody } from '../core/state';
+import { toleranceBand, toleranceTrend } from '../core/tolerance';
 import type { Comparison } from './compare';
 import { formatSigned, formatValue } from './format';
 import { t } from './i18n';
@@ -54,6 +55,8 @@ interface CellTableProps {
   /** Row selected until the player picks another; falls back to none. */
   readonly preferredId?: string | null;
   readonly testId?: string;
+  /** The Screening Station is built: hidden self-tolerance shows as a band instead of "?". */
+  readonly screened: boolean;
 }
 
 function shownValue(trait: Trait, value: number | string): string {
@@ -75,6 +78,7 @@ export function CellTable({
   columns = [],
   preferredId = null,
   testId,
+  screened,
 }: CellTableProps) {
   // undefined: follow preferredId; null: the player closed the actions.
   const [chosen, setChosen] = useState<string | null | undefined>(undefined);
@@ -218,11 +222,36 @@ export function CellTable({
                       </td>
                     );
                   })}
-                  {hidden.map((tr) => (
-                    <td key={tr.id} data-trait={tr.id} class="num muted">
-                      <span aria-label={t('trait.hiddenLabel')}>{t('trait.hidden')}</span>
-                    </td>
-                  ))}
+                  {hidden.map((tr) => {
+                    if (!screened || tr.id !== data.battle.traits.tolerance) {
+                      return (
+                        <td key={tr.id} data-trait={tr.id} class="num muted">
+                          <span aria-label={t('trait.hiddenLabel')}>{t('trait.hidden')}</span>
+                        </td>
+                      );
+                    }
+                    const band = toleranceBand(row.cell, data);
+                    const trend = row.compare
+                      ? toleranceTrend(row.cell, row.compare.cell, data)
+                      : 0;
+                    return (
+                      <td key={tr.id} data-trait={tr.id} class={`num band-${band}`}>
+                        <span class="value" aria-hidden="true">
+                          {t(`band.${band}`)}
+                        </span>
+                        <span class="sr-only">{t(`band.${band}.label`)}</span>
+                        {trend !== 0 && row.compare && (
+                          <span class={`delta cmp-${trend > 0 ? 'up' : 'down'}`}>
+                            <span aria-hidden="true">{trend > 0 ? '▲' : '▼'}</span>
+                            <span class="sr-only">
+                              {' '}
+                              {t(COMPARE_KEYS[trend], { name: row.compare.name })}
+                            </span>
+                          </span>
+                        )}
+                      </td>
+                    );
+                  })}
                   <td class="num">{row.cell.generation}</td>
                   <td
                     class="num muted"

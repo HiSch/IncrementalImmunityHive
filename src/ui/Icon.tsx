@@ -6,8 +6,9 @@ import colony from '../../assets/icons/colony.svg';
 import hive from '../../assets/icons/hive.svg';
 import info from '../../assets/icons/info.svg';
 import options from '../../assets/icons/options.svg';
+import story from '../../assets/icons/story.svg';
 
-const ICONS = { hive, colony, battle, info, options } as const;
+const ICONS = { hive, colony, battle, story, info, options } as const;
 export type IconName = keyof typeof ICONS;
 
 /**

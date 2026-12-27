@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Story events and tutorial goals",
+  "description": "Texts live in data/i18n/en.json: story.<id>.title, story.<id>.<line number>, goal.<id>.title and goal.<id>.how.",
+  "type": "object",
+  "required": ["events", "goals"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "description": "Fires once, as soon as every condition holds; its id then counts as a flag.",
+        "required": ["id", "act", "lines", "when"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z0-9]*$"
+          },
+          "act": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "description": "The speaker of each line.",
+            "items": {
+              "enum": ["narrator", "mnemos", "vela", "thal"]
+            }
+          },
+          "when": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/condition"
+            }
+          },
+          "sets": {
+            "type": "array",
+            "description": "Further flags the event sets.",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][A-Za-z0-9]*$"
+            }
+          },
+          "opens": {
+            "type": "boolean",
+            "description": "The scene opens by itself instead of waiting in the story bar."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "goals": {
+      "type": "array",
+      "description": "The tutorial: goals are worked through in order.",
+      "items": {
+        "type": "object",
+        "required": ["id", "screen", "done"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z0-9]*$"
+          },
+          "screen": {
+            "enum": ["hive", "colony", "battle"]
+          },
+          "done": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/condition"
+            }
+          },
+          "skip": {
+            "description": "Players this far are past the goal.",
+            "$ref": "#/$defs/unlock"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "unlock": {
+      "type": "object",
+      "description": "Battle progress: wave `wave` of region `region` cleared.",
+      "required": ["region", "wave"],
+      "properties": {
+        "region": {
+          "type": "string"
+        },
+        "wave": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "condition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "stat", "min"],
+          "properties": {
+            "type": {
+              "const": "stat"
+            },
+            "stat": {
+              "enum": [
+                "born",
+                "promoted",
+                "recycled",
+                "assigned",
+                "retired",
+                "battles",
+                "victories",
+                "defeats",
+                "friendlyFire",
+                "primed",
+                "defected",
+                "collapses"
+              ]
+            },
+            "min": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type", "region", "wave"],
+          "properties": {
+            "type": {
+              "const": "cleared"
+            },
+            "region": {
+              "type": "string"
+            },
+            "wave": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type", "role", "min"],
+          "properties": {
+            "type": {
+              "const": "role"
+            },
+            "role": {
+              "enum": ["producer", "supplier", "defender"]
+            },
+            "min": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type", "building", "min"],
+          "properties": {
+            "type": {
+              "const": "building"
+            },
+            "building": {
+              "type": "string"
+            },
+            "min": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type", "min"],
+          "properties": {
+            "type": {
+              "const": "memoryCells"
+            },
+            "min": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type", "flag"],
+          "properties": {
+            "type": {
+              "const": "flag"
+            },
+            "flag": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type", "value"],
+          "properties": {
+            "type": {
+              "const": "harmonyBelow"
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type", "value"],
+          "properties": {
+            "type": {
+              "const": "harmonyAtLeast"
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

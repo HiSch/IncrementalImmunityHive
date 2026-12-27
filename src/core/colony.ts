@@ -10,6 +10,7 @@
 
 import { traitsOf } from './breeding';
 import type { Amounts, BuildingData, GameData, ResourceId, SlotKind } from './data';
+import { harmonyState } from './tolerance';
 import type { Antibody, GameState, Member, MemoryCell, Resources, Role } from './state';
 
 export function building(data: GameData, slot: SlotKind): BuildingData {
@@ -92,8 +93,11 @@ export function lifespanTicks(cell: Antibody, data: GameData): number {
 export function colonyRates(state: GameState, data: GameData): Record<ResourceId, number> {
   const rates: Record<ResourceId, number> = { aminoAcids: 0, cytokines: 0 };
   const { producer, supplier } = data.colony;
+  const { producerFactor } = harmonyState(state, data);
   for (const m of state.colony.members) {
-    if (m.role === 'producer') rates[producer.resource] += producerRate(m.cell, data);
+    if (m.role === 'producer') {
+      rates[producer.resource] += producerRate(m.cell, data) * producerFactor;
+    }
     if (m.role === 'supplier') {
       const perSecond = 1 / supplierSeconds(m.cell, data);
       rates[supplier.input.resource] -= perSecond * supplier.input.amount;
@@ -117,13 +121,15 @@ export function colonySystem(state: GameState, data: GameData, dt: number): Game
   const kept: Member[] = [];
   const memory: MemoryCell[] = [...state.colony.memory];
   const veteran = data.battle.memory;
+  const { producerFactor } = harmonyState(state, data);
   let retired = 0;
 
   // Producers first, so suppliers can use what was produced in the same step.
   for (const m of members) {
     if (m.role !== 'producer') continue;
     const worked = Math.max(0, Math.min(dt, m.retiresTick - state.tick));
-    resources[producer.resource] += (producerRate(m.cell, data) * worked) / data.breeding.tickRate;
+    resources[producer.resource] +=
+      (producerRate(m.cell, data) * producerFactor * worked) / data.breeding.tickRate;
   }
 
   for (const m of members) {

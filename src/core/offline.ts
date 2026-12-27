@@ -20,6 +20,12 @@ export interface AwayReport {
   readonly projected: boolean;
   readonly born: number;
   readonly retired: number;
+  /** Battles won by auto-battle. */
+  readonly victories: number;
+  /** True when auto-battle ended by itself while the player was away. */
+  readonly autoStopped: boolean;
+  /** Cells that left the colony because of low harmony. */
+  readonly defected: number;
   /** Net change of each resource. */
   readonly resources: Readonly<Record<ResourceId, number>>;
   /** True when the Selection Chamber is full at the end, so breeding waits for the player. */
@@ -46,6 +52,9 @@ export function settleAway(state: GameState, elapsedTicks: number, data: GameDat
       projected: ticks > exact,
       born: next.stats.born - state.stats.born,
       retired: next.stats.retired - state.stats.retired,
+      victories: next.stats.victories - state.stats.victories,
+      autoStopped: next.battle.autoStopped && !state.battle.autoStopped,
+      defected: next.stats.defected - state.stats.defected,
       resources: {
         aminoAcids: next.resources.aminoAcids - state.resources.aminoAcids,
         cytokines: next.resources.cytokines - state.resources.cytokines,

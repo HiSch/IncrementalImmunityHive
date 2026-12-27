@@ -14,13 +14,15 @@ import {
 } from '../../core/colony';
 import type { GameController } from '../../app/game';
 import type { Amounts, GameData, ResourceId } from '../../core/data';
-import { ROLES, type Member, type Role } from '../../core/state';
+import { ROLES, type GameState, type Member, type Role } from '../../core/state';
 import { resourceChanges } from '../AwayReport';
 import { CellTable } from '../CellTable';
 import { formatDuration, formatValue } from '../format';
 import { t } from '../i18n';
 import { useGame } from '../useGame';
 import { isUnlocked } from '../../core/battle';
+import { harmonyState, isScreened } from '../../core/tolerance';
+import { maraText } from '../mara';
 
 function costText(cost: Amounts): string {
   return (Object.entries(cost) as [ResourceId, number][])
@@ -29,11 +31,13 @@ function costText(cost: Amounts): string {
 }
 
 /** What a member makes, as a short text for the table. */
-function outputText(member: Member, data: GameData): string {
+function outputText(member: Member, state: GameState, data: GameData): string {
   const { cell, role } = member;
   const { supplier } = data.colony;
   if (role === 'producer') {
-    return t('colony.output.producer', { amount: formatValue(producerRate(cell, data)) });
+    return t('colony.output.producer', {
+      amount: formatValue(producerRate(cell, data) * harmonyState(state, data).producerFactor),
+    });
   }
   if (role === 'supplier') {
     return t('colony.output.supplier', {
@@ -77,12 +81,13 @@ function RoleSection({ game, role }: { game: GameController; role: Role }) {
       ) : (
         <CellTable
           data={data}
+          screened={isScreened(state, data)}
           caption={t('colony.tableCaption', { role: plural })}
           columns={[
             {
               key: 'output',
               header: t('table.output'),
-              render: (row) => outputText(byId.get(row.cell.id)!, data),
+              render: (row) => outputText(byId.get(row.cell.id)!, state, data),
             },
             {
               key: 'retires',
@@ -199,6 +204,11 @@ export function ColonyScreen() {
       <p class="notice" data-testid="colony-rates">
         {changes ? t('colony.rates', { changes }) : t('colony.noRates')}
       </p>
+      {harmonyState(game.state, game.data).id !== 'balanced' && (
+        <p class="warning small" data-testid="colony-mood">
+          {maraText(game.state, game.data)}
+        </p>
+      )}
       {ROLES.map((role) => (
         <RoleSection key={role} game={game} role={role} />
       ))}

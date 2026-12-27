@@ -6,29 +6,20 @@
  * can be replayed from a seed and a list of commands.
  */
 
-import {
-  familyOf,
-  highestWave,
-  isotypeById,
-  isUnlocked,
-  regionById,
-  regionProgress,
-  simulateBattle,
-  squadFor,
-  waveRewards,
-  type BattleInput,
-} from './battle';
+import { highestWave, isotypeById, isUnlocked, regionById, regionProgress } from './battle';
 import {
   buildingById,
   canAfford,
   freeSlots,
   isMaxLevel,
   lifespanTicks,
+  membersIn,
   upgradeCost,
 } from './colony';
 import type { GameData, ResourceId } from './data';
+import { fightWave } from './engagement';
 import { Rng } from './rng';
-import type { Antibody, Blueprint, GameState, Member, RegionProgress, Role } from './state';
+import type { Antibody, Blueprint, GameState, Member, Role } from './state';
 
 export type Command =
   /** Replace Vela (B cell) or Thal (T cell) with an offspring of the same lineage. */
@@ -48,7 +39,14 @@ export type Command =
   /** Switch a defender to another isotype. */
   | { readonly type: 'setIsotype'; readonly cellId: string; readonly isotype: string }
   /** Spend antigen samples to prime Thal towards a pathogen family. */
-  | { readonly type: 'prime'; readonly family: string };
+  | { readonly type: 'prime'; readonly family: string }
+  /** Repeat a cleared wave whenever the squad is ready; null switches auto-battle off. */
+  | {
+      readonly type: 'autoBattle';
+      readonly target: { readonly region: string; readonly wave: number } | null;
+    }
+  /** Mark the first `count` scenes of the story log as read. */
+  | { readonly type: 'readStory'; readonly count: number };
 
 export type CommandError =
   | 'unknownCell'
@@ -203,8 +201,39 @@ export function applyCommand(state: GameState, command: Command, data: GameData)
       );
       return { ok: true, state: { ...state, archive: { ...state.archive, blueprints } } };
     }
-    case 'battle':
-      return battle(state, command.region, command.wave, data);
+    case 'battle': {
+      const region = regionById(data, command.region);
+      if (!region) return fail(state, 'unknownRegion');
+      if (!isUnlocked(state, region.unlock)) return fail(state, 'locked');
+      const { wave } = command;
+      if (!Number.isInteger(wave) || wave < 1 || wave > highestWave(state, region))
+        return fail(state, 'unknownWave');
+      if (state.tick < state.battle.readyTick) return fail(state, 'recovering');
+      if (membersIn(state, 'defender').length === 0) return fail(state, 'noSquad');
+      const rng = new Rng(state.rngState);
+      const next = fightWave(state, region, wave, data, rng);
+      return { ok: true, state: { ...next, rngState: rng.state() } };
+    }
+    case 'autoBattle': {
+      const { target } = command;
+      if (target) {
+        const region = regionById(data, target.region);
+        if (!region) return fail(state, 'unknownRegion');
+        if (!isUnlocked(state, data.battle.autoBattle.unlock)) return fail(state, 'locked');
+        const { cleared } = regionProgress(state, region.id);
+        if (!Number.isInteger(target.wave) || target.wave < 1 || target.wave > cleared)
+          return fail(state, 'unknownWave');
+      }
+      const auto = target ? { region: target.region, wave: target.wave } : null;
+      return {
+        ok: true,
+        state: { ...state, battle: { ...state.battle, auto, autoStopped: false } },
+      };
+    }
+    case 'readStory': {
+      const read = Math.min(state.story.log.length, Math.max(state.story.read, command.count));
+      return { ok: true, state: { ...state, story: { ...state.story, read } } };
+    }
     case 'setIsotype': {
       const member = state.colony.members.find((m) => m.cell.id === command.cellId);
       if (!member) return fail(state, 'unknownCell');
@@ -244,6 +273,7 @@ export function applyCommand(state: GameState, command: Command, data: GameData)
             ...state.breeding,
             priming: { family: command.family, left: p.offspring },
           },
+          stats: { ...state.stats, primed: state.stats.primed + 1 },
         },
       };
     }
@@ -256,117 +286,4 @@ function pay(state: GameState, cost: Partial<Record<ResourceId, number>>) {
     resources[resource] -= amount;
   }
   return resources;
-}
-
-/**
- * Fights one wave. The battle seed comes from the game's generator, so a
- * replayed command log fights the same battles. Exhausted defenders lose part
- * of their remaining lifespan; a victory pays rewards and may unlock the next
- * wave, a loss costs Soma Integrity.
- */
-function battle(state: GameState, regionId: string, wave: number, data: GameData): CommandResult {
-  const region = regionById(data, regionId);
-  if (!region) return fail(state, 'unknownRegion');
-  if (!isUnlocked(state, region.unlock)) return fail(state, 'locked');
-  if (!Number.isInteger(wave) || wave < 1 || wave > highestWave(state, region))
-    return fail(state, 'unknownWave');
-  if (state.tick < state.battle.readyTick) return fail(state, 'recovering');
-  const squad = squadFor(state, data, region);
-  if (squad.length === 0) return fail(state, 'noSquad');
-
-  const rng = new Rng(state.rngState);
-  const progress = regionProgress(state, region.id);
-  const input: BattleInput = {
-    region: region.id,
-    wave,
-    seed: rng.nextUint32(),
-    squad,
-    resistance: progress.resistance,
-  };
-  const result = simulateBattle(input, data);
-  const b = data.battle;
-  const family = familyOf(data, region);
-  const won = result.outcome === 'victory';
-  const exhausted = new Set(result.exhausted);
-  const inSquad = new Set(squad.map((f) => f.id));
-
-  const members = state.colony.members.map((m): Member => {
-    if (!inSquad.has(m.cell.id)) return m;
-    let next = m;
-    if (exhausted.has(m.cell.id)) {
-      const left = Math.max(0, m.retiresTick - state.tick);
-      const retiresTick = state.tick + Math.floor(left * (1 - b.exhaustionLifespanLoss));
-      next = { ...next, retiresTick: Math.max(state.tick + 1, retiresTick) };
-    }
-    if (won) {
-      next = {
-        ...next,
-        wins: next.wins + 1,
-        fought: next.fought.includes(family.id) ? next.fought : [...next.fought, family.id],
-      };
-    }
-    return next;
-  });
-
-  const firstClear = won && wave > progress.cleared;
-  let nextProgress: RegionProgress = progress;
-  if (won) {
-    let resistance = progress.resistance;
-    if (family.adaptation) {
-      const strongest = Object.entries(result.damageByProfile).sort((x, y) => y[1] - x[1])[0];
-      if (strongest) {
-        const [profile] = strongest;
-        const value = Math.min(
-          family.adaptation.max,
-          (resistance[profile] ?? 0) + family.adaptation.perWave,
-        );
-        resistance = { ...resistance, [profile]: Math.round(value * 1000) / 1000 };
-      }
-    }
-    const drifted =
-      firstClear && family.drift !== undefined && wave % family.drift.everyWaves === 0;
-    nextProgress = {
-      cleared: Math.max(progress.cleared, wave),
-      resistance,
-      driftTick: drifted ? state.tick : progress.driftTick,
-    };
-  }
-
-  const rewards = won ? waveRewards(data, region, wave) : null;
-  const somaLoss = result.friendlyHits * b.friendlyFire.somaLoss + (won ? 0 : b.soma.lossPerDefeat);
-  const soma = Math.max(0, state.soma - somaLoss);
-  return {
-    ok: true,
-    state: {
-      ...state,
-      rngState: rng.state(),
-      soma: Math.round(soma * 1000) / 1000,
-      resources: rewards
-        ? { ...state.resources, aminoAcids: state.resources.aminoAcids + rewards.aminoAcids }
-        : state.resources,
-      antigens: rewards
-        ? { ...state.antigens, [family.id]: (state.antigens[family.id] ?? 0) + rewards.antigens }
-        : state.antigens,
-      colony: { ...state.colony, members },
-      battle: {
-        regions: { ...state.battle.regions, [region.id]: nextProgress },
-        readyTick: state.tick + Math.round(b.recoverySeconds * data.breeding.tickRate),
-        last: {
-          input,
-          tick: state.tick,
-          outcome: result.outcome,
-          rewards,
-          firstClear,
-          friendlyHits: result.friendlyHits,
-          exhausted: result.exhausted.length,
-        },
-      },
-      stats: {
-        ...state.stats,
-        battles: state.stats.battles + 1,
-        victories: state.stats.victories + (won ? 1 : 0),
-        friendlyFire: state.stats.friendlyFire + result.friendlyHits,
-      },
-    },
-  };
 }

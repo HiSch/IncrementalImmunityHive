@@ -13,8 +13,9 @@ import { applyCommand, type Command } from '../src/core/commands';
 import type { GameData, ResourceId } from '../src/core/data';
 import type { Antibody, GameState, Role } from '../src/core/state';
 import { advance } from '../src/core/tick';
+import { isScreened, toleranceBand, toleranceTrend } from '../src/core/tolerance';
 
-export type StrategyId = 'affinity' | 'balanced';
+export type StrategyId = 'affinity' | 'balanced' | 'proliferation' | 'careful';
 
 /** How a strategy rates a cell as a parent; `family` is the enemy family of the current region. */
 const PARENT_SCORE: Record<StrategyId, (cell: Antibody, data: GameData, family: string) => number> =
@@ -27,7 +28,14 @@ const PARENT_SCORE: Record<StrategyId, (cell: Antibody, data: GameData, family: 
       const match = traitsOf(cell, data).TGT === family ? 1.3 : 1;
       return (t.AFF! + 0.5 * t.PRO! + 0.25 * t.STB!) * match;
     },
+    /** Proliferation as important as Affinity: the fastest way to lose tolerance. */
+    proliferation: (cell, data) => numbers(cell, data).AFF! + 1.5 * numbers(cell, data).PRO!,
+    /** Like balanced; `decide` also heeds the bands of the Screening Station. */
+    careful: (cell, data, family) => PARENT_SCORE.balanced(cell, data, family),
   };
+
+/** How much a careful player discounts a parent by its tolerance band. */
+const BAND_FACTOR = { low: 0.5, medium: 0.9, high: 1 } as const;
 
 /** The order a player fills slots: the squad first once battles matter, then the economy. */
 const ROLE_ORDER: readonly Role[] = ['defender', 'producer', 'supplier'];
@@ -36,7 +44,13 @@ const ROLE_ORDER: readonly Role[] = ['defender', 'producer', 'supplier'];
 const RETRY_SECONDS = 180;
 
 /** Buildings the player buys, cheapest first, as long as resources allow. */
-const BUILD_ORDER = ['nutrientDucts', 'selectionChamber', 'signalLab', 'follicleBarracks'];
+const BUILD_ORDER = [
+  'nutrientDucts',
+  'selectionChamber',
+  'signalLab',
+  'follicleBarracks',
+  'screeningStation',
+];
 
 function numbers(cell: Antibody, data: GameData): Record<string, number> {
   const out: Record<string, number> = {};
@@ -56,13 +70,24 @@ export function decide(
   memory: Memory = newMemory(),
 ): GameState {
   const region = currentRegion(state, data);
-  const score = (cell: Antibody) => PARENT_SCORE[strategy](cell, data, region.family);
+  const heedsBands = strategy === 'careful' && isScreened(state, data);
+  const score = (cell: Antibody) =>
+    PARENT_SCORE[strategy](cell, data, region.family) *
+    (heedsBands ? BAND_FACTOR[toleranceBand(cell, data)] : 1);
   const chamber = [...state.breeding.chamber].sort((a, b) => score(b) - score(a));
   const promoted = new Set<string>();
   let next = state;
   for (const cell of chamber) {
     const parent = next.breeding.pair[cell.lineage];
-    if (!promoted.has(cell.lineage) && score(cell) > score(parent)) {
+    // Out of the low band: any more tolerant offspring that is not much weaker.
+    const heals =
+      heedsBands &&
+      toleranceBand(parent, data) === 'low' &&
+      toleranceTrend(cell, parent, data) === 1 &&
+      score(cell) > 0.75 * score(parent);
+    const harms =
+      heedsBands && toleranceBand(cell, data) === 'low' && toleranceTrend(cell, parent, data) < 1;
+    if (!promoted.has(cell.lineage) && !harms && (heals || score(cell) > score(parent))) {
       promoted.add(cell.lineage);
       next = run(next, { type: 'promote', cellId: cell.id }, data);
       continue;
@@ -75,6 +100,10 @@ export function decide(
       if (weakest && numbers(cell, data).AFF! > numbers(weakest.cell, data).AFF! * 1.15) {
         next = run(next, { type: 'release', cellId: weakest.cell.id }, data);
       }
+    }
+    if (heedsBands && toleranceBand(cell, data) === 'low') {
+      next = run(next, { type: 'recycle', cellId: cell.id }, data);
+      continue;
     }
     const role = ROLE_ORDER.find(
       (r) => freeSlots(next, data, r) > 0 && (r !== 'supplier' || next.resources.cytokines < 200),
@@ -175,6 +204,9 @@ export interface Snapshot {
   /** Waves cleared over all regions. */
   readonly cleared: number;
   readonly soma: number;
+  readonly harmony: number;
+  readonly collapses: number;
+  readonly defected: number;
   readonly antigens: number;
   readonly friendlyFire: number;
   readonly battles: number;
@@ -199,6 +231,9 @@ export function snapshot(state: GameState, data: GameData): Snapshot {
     buildings: state.colony.buildings,
     cleared: Object.values(state.battle.regions).reduce((sum, r) => sum + r.cleared, 0),
     soma: state.soma,
+    harmony: state.story.harmony,
+    collapses: state.stats.collapses,
+    defected: state.stats.defected,
     antigens: Object.values(state.antigens).reduce((sum, n) => sum + n, 0),
     friendlyFire: state.stats.friendlyFire,
     battles: state.stats.battles,

@@ -20,6 +20,7 @@ import {
 import { canAfford, membersIn, slotCount } from '../../core/colony';
 import type { Amounts, RegionData, ResourceId } from '../../core/data';
 import type { LastBattle, Member } from '../../core/state';
+import { isScreened } from '../../core/tolerance';
 import { CellTable } from '../CellTable';
 import { logAt, unitName, unitsAt, type UnitState } from '../battleLog';
 import { formatDuration, formatValue } from '../format';
@@ -170,6 +171,7 @@ function SquadTable({ game, squad }: { game: GameController; squad: readonly Mem
   return (
     <CellTable
       data={data}
+      screened={isScreened(state, data)}
       caption={t('battle.tableCaption')}
       testId="squad"
       columns={[
@@ -325,6 +327,68 @@ function BattleReplay({
   );
 }
 
+/** Repeats a cleared wave on its own: the switch, and why it waits or has stopped. */
+function AutoBattle({
+  game,
+  region,
+  wave,
+}: {
+  game: GameController;
+  region: RegionData;
+  wave: number;
+}) {
+  const { data, state } = game;
+  const { minSoma, unlock } = data.battle.autoBattle;
+  const { auto, autoStopped } = state.battle;
+  const { cleared } = regionProgress(state, region.id);
+  const target = Math.min(wave, cleared);
+  if (!isUnlocked(state, unlock) && unlock) {
+    return (
+      <p class="muted small" data-testid="auto-battle">
+        {t('auto.locked', { wave: unlock.wave, region: t(`region.${unlock.region}.name`) })}
+      </p>
+    );
+  }
+  return (
+    <section aria-labelledby="auto-heading" data-testid="auto-battle">
+      <h3 id="auto-heading">{t('auto.heading')}</h3>
+      <p class="muted small">{t('auto.text', { soma: minSoma })}</p>
+      {autoStopped && <p class="warning small">{t('auto.stopped')}</p>}
+      {auto && (
+        <p class="notice small">
+          {state.soma < minSoma
+            ? t('auto.waitSoma', { soma: minSoma })
+            : membersIn(state, 'defender').length === 0
+              ? t('auto.waitSquad')
+              : t('auto.running', { region: t(`region.${auto.region}.name`), wave: auto.wave })}
+        </p>
+      )}
+      <div class="actions">
+        {auto ? (
+          <button
+            type="button"
+            class="button small"
+            onClick={() => game.dispatch({ type: 'autoBattle', target: null })}
+          >
+            {t('auto.stop')}
+          </button>
+        ) : (
+          <button
+            type="button"
+            class="button small"
+            disabled={target < 1}
+            onClick={() =>
+              game.dispatch({ type: 'autoBattle', target: { region: region.id, wave: target } })
+            }
+          >
+            {t('auto.start', { wave: Math.max(1, target) })}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
 /** Region and wave picker, squad with isotypes, and the replayed text log of the last battle. */
 export function BattleScreen() {
   const game = useGame();
@@ -418,7 +482,7 @@ export function BattleScreen() {
           type="button"
           class="button primary"
           data-testid="fight"
-          disabled={squad.length === 0 || waitTicks > 0}
+          disabled={squad.length === 0 || waitTicks > 0 || state.battle.auto !== null}
           onClick={() => {
             game.dispatch({ type: 'battle', region: region.id, wave });
             setChosenWave(null);
@@ -431,11 +495,13 @@ export function BattleScreen() {
         {squad.length === 0
           ? t('battle.noSquad')
           : waitTicks > 0
-            ? t('battle.recovering', {
+            ? t(state.tick < state.story.restUntil ? 'battle.resting' : 'battle.recovering', {
                 time: formatDuration(waitTicks / data.breeding.tickRate),
               })
             : t('battle.ready')}
       </p>
+
+      <AutoBattle game={game} region={region} wave={wave} />
 
       {last && result && <BattleReplay key={last.tick} game={game} last={last} result={result} />}
 
