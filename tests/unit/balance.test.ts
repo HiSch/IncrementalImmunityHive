@@ -68,6 +68,13 @@ describe('pacing', () => {
     expect(careful.defected).toBe(0);
   });
 
+  it('rewards careful breeding with more waves than reckless breeding', () => {
+    // M6 balancing: before, reckless players cleared about twice as many waves after act 1.
+    const waves = (strategy: StrategyId) =>
+      [1, 3, 5].reduce((sum, seed) => sum + playFor(seed, 6, strategy).end.cleared, 0);
+    expect(waves('careful')).toBeGreaterThan(waves('balanced'));
+  }, 60_000);
+
   it('gives amino acids something to buy instead of piling up', () => {
     // M3 balancing: AA piled up after about 2 hours. Here the stock stays
     // within a few upgrades' worth at every look after the first hour.

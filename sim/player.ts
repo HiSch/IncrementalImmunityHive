@@ -128,7 +128,11 @@ export function decide(
       bought = true;
     }
   }
-  return fight(prime(next, data, region.family), data, memory);
+  next = prime(next, data, region.family);
+  // Once the station explains why, a careful player lets Mara recover instead of
+  // fighting her into a collapse.
+  if (heedsBands && next.soma < data.battle.autoBattle.minSoma) return next;
+  return fight(next, data, memory);
 }
 
 /** The newest region the player has opened. */

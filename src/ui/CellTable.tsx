@@ -100,7 +100,8 @@ export function CellTable({
   );
 
   return (
-    <div class="table-scroll" data-testid={testId}>
+    // Focusable, so a wide table can be scrolled sideways with the keyboard.
+    <div class="table-scroll" data-testid={testId} role="region" aria-label={caption} tabIndex={0}>
       <table class="cell-table">
         <caption class="sr-only">{caption}</caption>
         <thead>
@@ -226,7 +227,8 @@ export function CellTable({
                     if (!screened || tr.id !== data.battle.traits.tolerance) {
                       return (
                         <td key={tr.id} data-trait={tr.id} class="num muted">
-                          <span aria-label={t('trait.hiddenLabel')}>{t('trait.hidden')}</span>
+                          <span aria-hidden="true">{t('trait.hidden')}</span>
+                          <span class="sr-only">{t('trait.hiddenLabel')}</span>
                         </td>
                       );
                     }

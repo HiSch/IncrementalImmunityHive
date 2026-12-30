@@ -13,7 +13,7 @@ test('shows the founders and breeds the first offspring', async ({ page }) => {
   await expect(vela).toHaveAttribute('aria-label', 'Vela, B-0001');
   await expect(vela.locator('[data-trait="AFF"]')).toHaveText('8.5');
   const thal = page.getByTestId('parent').filter({ hasText: 'T-0002' });
-  await expect(thal.locator('[data-trait="TOL"]')).toHaveText('?');
+  await expect(thal.locator('[data-trait="TOL"]')).toHaveText('?unknown');
   await expect(page.getByText('Selection Chamber (0/4)')).toBeVisible();
 
   await page.clock.runFor(ONE_OFFSPRING_MS);

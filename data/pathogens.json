@@ -74,8 +74,8 @@
       "family": "bacterial",
       "waves": 25,
       "scaling": {
-        "hp": 1.12,
-        "damage": 1.06
+        "hp": 1.15,
+        "damage": 1.08
       },
       "mucosal": true,
       "unlock": {
@@ -104,7 +104,7 @@
       },
       "boss": {
         "id": "greySwarm",
-        "hp": 60000,
+        "hp": 180000,
         "damage": 35,
         "attackSeconds": 1.5,
         "resistance": 0.3,
@@ -117,7 +117,7 @@
       "waves": 30,
       "scaling": {
         "hp": 1.12,
-        "damage": 1.08
+        "damage": 1.1
       },
       "mucosal": true,
       "unlock": {
@@ -125,34 +125,34 @@
         "wave": 25
       },
       "count": {
-        "base": 1,
-        "perWaves": 10
+        "base": 2,
+        "perWaves": 5
       },
       "enemy": {
         "id": "gutFluke",
-        "hp": 5000,
-        "damage": 15,
+        "hp": 8000,
+        "damage": 25,
         "attackSeconds": 2,
         "armour": 40,
-        "armourPerWave": 1
+        "armourPerWave": 3
       },
       "guardian": {
         "every": 10,
         "escorts": 1,
         "enemy": {
           "id": "hookedGiant",
-          "hp": 25000,
-          "damage": 30,
+          "hp": 50000,
+          "damage": 45,
           "attackSeconds": 2.5,
-          "armour": 60
+          "armour": 75
         }
       },
       "boss": {
         "id": "wormLord",
-        "hp": 150000,
+        "hp": 400000,
         "damage": 45,
         "attackSeconds": 2,
-        "armour": 100
+        "armour": 130
       }
     }
   ]
