@@ -11,6 +11,9 @@ import { ColonyScreen } from './screens/ColonyScreen';
 import { CreditsScreen } from './screens/CreditsScreen';
 import { HiveScreen } from './screens/HiveScreen';
 import { OptionsScreen } from './screens/OptionsScreen';
+import { StoryScreen } from './screens/StoryScreen';
+import { LOW_SOMA } from './mara';
+import { StoryBar } from './Story';
 import { useGame } from './useGame';
 import { formatValue } from './format';
 
@@ -18,6 +21,7 @@ const NAV: ReadonlyArray<{ screen: Screen; icon: IconName }> = [
   { screen: 'hive', icon: 'hive' },
   { screen: 'colony', icon: 'colony' },
   { screen: 'battle', icon: 'battle' },
+  { screen: 'story', icon: 'story' },
   { screen: 'options', icon: 'options' },
   { screen: 'credits', icon: 'info' },
 ];
@@ -46,7 +50,7 @@ function Resources() {
           {formatValue(Object.values(game.state.antigens).reduce((sum, n) => sum + n, 0))}
         </span>
       </span>
-      <span class={game.state.soma < 50 ? 'resource soma low' : 'resource soma'}>
+      <span class={game.state.soma < LOW_SOMA ? 'resource soma low' : 'resource soma'}>
         <abbr title={t('soma.name')}>{t('soma.short')}</abbr>{' '}
         <span data-testid="soma">{Math.floor(game.state.soma)}</span>
       </span>
@@ -61,12 +65,14 @@ export function App() {
       <header class="topbar">
         <h1 class="title">{t('game.title')}</h1>
         <Resources />
+        <StoryBar />
       </header>
       <main class="content" id="main">
         <AwayReport />
         {screen === 'hive' && <HiveScreen />}
         {screen === 'colony' && <ColonyScreen />}
         {screen === 'battle' && <BattleScreen />}
+        {screen === 'story' && <StoryScreen />}
         {screen === 'options' && <OptionsScreen />}
         {screen === 'credits' && <CreditsScreen />}
       </main>

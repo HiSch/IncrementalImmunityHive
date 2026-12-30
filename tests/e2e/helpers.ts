@@ -31,8 +31,18 @@ export async function assignFirst(page: Page, count: number, role: string) {
   }
 }
 
+/** Closes the prologue, which opens by itself in a new game. */
+export async function dismissPrologue(page: Page) {
+  const prologue = page.getByTestId('story-dialog');
+  await expect(prologue).toContainText('The First Fever');
+  await prologue.getByRole('button', { name: 'Close' }).click();
+  await expect(prologue).toBeHidden();
+}
+
 export async function openGame(page: Page) {
   await page.clock.install();
   await page.goto('./');
+  await page.clock.runFor(200);
+  await dismissPrologue(page);
   await expect(page.getByRole('table', { name: /Breeding pair and offspring/ })).toBeVisible();
 }

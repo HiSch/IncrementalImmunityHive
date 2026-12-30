@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test } from '@playwright/test';
+import { dismissPrologue } from './helpers';
 
 // Guards the attribution required by the additional term under AGPLv3 §7(b)
 // and the source link required by §13. These must never disappear.
 test('credits screen shows the attribution and both required links', async ({ page }) => {
   await page.goto('./');
+  await dismissPrologue(page);
   await page.getByRole('link', { name: 'Credits' }).click();
   await expect(page).toHaveURL(/#\/credits$/);
 

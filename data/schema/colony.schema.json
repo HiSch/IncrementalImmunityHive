@@ -103,7 +103,7 @@
             "pattern": "^[a-z][A-Za-z]*$"
           },
           "slot": {
-            "enum": ["chamber", "producer", "supplier", "defender"]
+            "enum": ["chamber", "producer", "supplier", "defender", "screening"]
           },
           "start": {
             "type": "integer",

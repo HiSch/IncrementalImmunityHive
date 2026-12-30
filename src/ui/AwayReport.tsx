@@ -28,6 +28,9 @@ export function AwayReport() {
       <ul class="plain">
         <li>{t('away.born', { count: report.born })}</li>
         {report.retired > 0 && <li>{t('away.retired', { count: report.retired })}</li>}
+        {report.victories > 0 && <li>{t('away.victories', { count: report.victories })}</li>}
+        {report.defected > 0 && <li>{t('away.defected', { count: report.defected })}</li>}
+        {report.autoStopped && <li>{t('away.autoStopped')}</li>}
         {changes && <li>{t('away.resources', { changes })}</li>}
         {report.chamberFull && <li>{t('away.chamberFull')}</li>}
       </ul>

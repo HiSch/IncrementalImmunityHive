@@ -1,0 +1,64 @@
+{
+  "$schema": "./schema/tolerance.schema.json",
+  "harmony": {
+    "start": 80,
+    "everySeconds": 60,
+    "share": 0.02,
+    "pairWeight": 3,
+    "friendlyFireLoss": 0.05
+  },
+  "states": [
+    {
+      "id": "balanced",
+      "from": 60,
+      "producerFactor": 1,
+      "breedingFactor": 1,
+      "somaPerMinuteFactor": 1,
+      "somaDrainPerMinute": 0
+    },
+    {
+      "id": "inflamed",
+      "from": 40,
+      "producerFactor": 0.9,
+      "breedingFactor": 1,
+      "somaPerMinuteFactor": 0.5,
+      "somaDrainPerMinute": 0
+    },
+    {
+      "id": "flare",
+      "from": 20,
+      "producerFactor": 0.9,
+      "breedingFactor": 1,
+      "somaPerMinuteFactor": 0,
+      "somaDrainPerMinute": 0.5,
+      "defection": {
+        "everySeconds": 300,
+        "belowTolerance": 40
+      }
+    },
+    {
+      "id": "crisis",
+      "from": 0,
+      "producerFactor": 0.9,
+      "breedingFactor": 0.5,
+      "somaPerMinuteFactor": 0,
+      "somaDrainPerMinute": 1,
+      "defection": {
+        "everySeconds": 300,
+        "belowTolerance": 40
+      }
+    }
+  ],
+  "somaDrainFloor": 10,
+  "bands": {
+    "medium": 40,
+    "high": 70,
+    "trendStep": 0.5
+  },
+  "collapse": {
+    "restSeconds": 600,
+    "somaAfter": 50,
+    "resourceLoss": 0.5,
+    "harmonyRecovery": 0.25
+  }
+}

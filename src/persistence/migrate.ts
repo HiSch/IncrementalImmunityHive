@@ -92,6 +92,31 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
       stats: { ...stats, battles: 0, victories: 0, friendlyFire: 0 },
     };
   },
+  /**
+   * v0.4 → v0.5: story, harmony, auto-battle, the Screening Station and four
+   * counters. The story starts from the beginning: scenes and goals the player
+   * is already past are filled in by the story system on the first tick.
+   */
+  3: (save) => {
+    const colony = isRecord(save.colony) ? save.colony : {};
+    const buildings = isRecord(colony.buildings) ? colony.buildings : {};
+    const battle = isRecord(save.battle) ? save.battle : {};
+    const stats = isRecord(save.stats) ? save.stats : {};
+    const count = (value: unknown) => (typeof value === 'number' ? value : 0);
+    return {
+      ...save,
+      colony: { ...colony, buildings: { ...buildings, screeningStation: 0 } },
+      battle: { ...battle, auto: null, autoStopped: false },
+      story: { harmony: 80, flags: {}, log: [], read: 0, restUntil: 0 },
+      stats: {
+        ...stats,
+        defeats: Math.max(0, count(stats.battles) - count(stats.victories)),
+        primed: 0,
+        defected: 0,
+        collapses: 0,
+      },
+    };
+  },
 };
 
 export type SaveErrorCode = 'notASave' | 'damaged' | 'checksum' | 'newerVersion';
@@ -135,7 +160,11 @@ function assertState(
     isRecord(save.antigens) &&
     typeof save.soma === 'number' &&
     isRecord(save.battle) &&
-    isRecord(save.battle.regions);
+    isRecord(save.battle.regions) &&
+    isRecord(save.story) &&
+    typeof save.story.harmony === 'number' &&
+    isRecord(save.story.flags) &&
+    Array.isArray(save.story.log);
   if (!ok) throw new SaveError('damaged');
 }
 

@@ -7,12 +7,12 @@
  */
 
 import type { BattleInput, Outcome, Rewards } from './battle';
-import type { GameData, ResourceId } from './data';
+import { STAT_IDS, type GameData, type ResourceId, type StatId } from './data';
 import { genomeFromFounder, type Genome } from './genetics';
 import { seedState, type RngState } from './rng';
 
 /** Save format version. Raise it and add a migration in src/persistence/migrate.ts. */
-export const STATE_VERSION = 3;
+export const STATE_VERSION = 4;
 
 export type Lineage = 'B' | 'T';
 export const LINEAGES: readonly Lineage[] = ['B', 'T'];
@@ -103,6 +103,29 @@ export interface BattleState {
   /** The squad can fight again from this tick on. */
   readonly readyTick: number;
   readonly last: LastBattle | null;
+  /** The cleared wave auto-battle repeats; null while it is off. */
+  readonly auto: { readonly region: string; readonly wave: number } | null;
+  /** Auto-battle ended by itself after a lost battle or a collapse. */
+  readonly autoStopped: boolean;
+}
+
+/** A scene that has happened, in order. */
+export interface StoryEntry {
+  readonly id: string;
+  readonly tick: number;
+}
+
+export interface StoryState {
+  /** Hidden harmony of the colony, 0–100; the player only ever sees its symptoms. */
+  readonly harmony: number;
+  /** Events that fired, flags they set and tutorial goals reached (`goal.<id>`). */
+  readonly flags: Readonly<Record<string, true>>;
+  /** Oldest first. */
+  readonly log: readonly StoryEntry[];
+  /** How many log entries the player has read. */
+  readonly read: number;
+  /** After a collapse Mara rests until this tick. */
+  readonly restUntil: number;
 }
 
 /** A replaced parent kept in Mnemos's Archive; pinned blueprints are never pushed out. */
@@ -117,16 +140,7 @@ export interface ArchiveState {
   readonly blueprints: readonly Blueprint[];
 }
 
-export interface Stats {
-  readonly born: number;
-  readonly promoted: number;
-  readonly recycled: number;
-  readonly assigned: number;
-  readonly retired: number;
-  readonly battles: number;
-  readonly victories: number;
-  readonly friendlyFire: number;
-}
+export type Stats = Readonly<Record<StatId, number>>;
 
 export type Resources = Readonly<Record<ResourceId, number>>;
 
@@ -146,6 +160,7 @@ export interface GameState {
   readonly colony: ColonyState;
   readonly archive: ArchiveState;
   readonly battle: BattleState;
+  readonly story: StoryState;
   readonly stats: Stats;
 }
 
@@ -192,16 +207,8 @@ export function createGame(seed: number, data: GameData, now = 0): GameState {
       memory: [],
     },
     archive: { blueprints: [] },
-    battle: { regions: {}, readyTick: 0, last: null },
-    stats: {
-      born: 0,
-      promoted: 0,
-      recycled: 0,
-      assigned: 0,
-      retired: 0,
-      battles: 0,
-      victories: 0,
-      friendlyFire: 0,
-    },
+    battle: { regions: {}, readyTick: 0, last: null, auto: null, autoStopped: false },
+    story: { harmony: data.tolerance.harmony.start, flags: {}, log: [], read: 0, restUntil: 0 },
+    stats: Object.fromEntries(STAT_IDS.map((id) => [id, 0])) as Record<StatId, number>,
   };
 }

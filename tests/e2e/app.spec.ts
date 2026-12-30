@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test } from '@playwright/test';
+import { dismissPrologue } from './helpers';
 
 test('opens on the hive screen and navigates between screens', async ({ page }) => {
   await page.goto('./');
+  await dismissPrologue(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Incremental Immunity Hive');
   await expect(page.getByRole('heading', { name: 'Germinal Center Aurin' })).toBeVisible();
 
@@ -45,6 +47,7 @@ test('is installable: manifest with icons is served', async ({ page, request }) 
 
 test('works offline after the first visit', async ({ page, context }) => {
   await page.goto('./');
+  await dismissPrologue(page);
   await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) {

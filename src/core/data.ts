@@ -76,8 +76,8 @@ export const RESOURCES = ['aminoAcids', 'cytokines'] as const;
 export type ResourceId = (typeof RESOURCES)[number];
 export type Amounts = Readonly<Partial<Record<ResourceId, number>>>;
 
-/** Slot kinds that buildings extend: the Selection Chamber and the three colony roles. */
-export const SLOT_KINDS = ['chamber', 'producer', 'supplier', 'defender'] as const;
+/** Slot kinds that buildings extend: the Selection Chamber, the three colony roles and tolerance screening. */
+export const SLOT_KINDS = ['chamber', 'producer', 'supplier', 'defender', 'screening'] as const;
 export type SlotKind = (typeof SLOT_KINDS)[number];
 
 export interface BuildingData {
@@ -200,6 +200,13 @@ export interface BattleData {
     readonly flipChance: number;
     readonly unlock?: Unlock;
   };
+  readonly autoBattle: {
+    /** Auto-battle waits while Soma Integrity is below this value. */
+    readonly minSoma: number;
+    /** Offline projection: one simulated battle stands for this many seconds of battles. */
+    readonly projectionSeconds: number;
+    readonly unlock?: Unlock;
+  };
 }
 
 export interface EnemyData {
@@ -260,12 +267,127 @@ export interface PathogenData {
   readonly regions: readonly RegionData[];
 }
 
+export const HARMONY_STATES = ['balanced', 'inflamed', 'flare', 'crisis'] as const;
+export type HarmonyStateId = (typeof HARMONY_STATES)[number];
+
+/** Symptoms while the colony's hidden harmony is at least `from`. */
+export interface HarmonyStateData {
+  readonly id: HarmonyStateId;
+  readonly from: number;
+  readonly producerFactor: number;
+  /** Factor on the breeding speed. */
+  readonly breedingFactor: number;
+  /** Factor on the natural regeneration of Soma Integrity. */
+  readonly somaPerMinuteFactor: number;
+  readonly somaDrainPerMinute: number;
+  /** Cells with low self-tolerance leave the colony, one at a time. */
+  readonly defection?: { readonly everySeconds: number; readonly belowTolerance: number };
+}
+
+export interface ToleranceData {
+  readonly harmony: {
+    readonly start: number;
+    readonly everySeconds: number;
+    /** Share of the distance to the colony's mean self-tolerance covered per interval. */
+    readonly share: number;
+    /** How many times Vela and Thal count in the mean. */
+    readonly pairWeight: number;
+    readonly friendlyFireLoss: number;
+  };
+  /** From high to low harmony; the last one starts at 0. */
+  readonly states: readonly HarmonyStateData[];
+  /** The drain alone never pushes Soma Integrity below this value. */
+  readonly somaDrainFloor: number;
+  /** Lower bounds of the bands the Screening Station shows. */
+  readonly bands: {
+    readonly medium: number;
+    readonly high: number;
+    /** Smallest difference to the parent that shows as an arrow. */
+    readonly trendStep: number;
+  };
+  /** What happens when Soma Integrity reaches 0. */
+  readonly collapse: {
+    readonly restSeconds: number;
+    readonly somaAfter: number;
+    readonly resourceLoss: number;
+    /** Share of the way back to the starting harmony. */
+    readonly harmonyRecovery: number;
+  };
+}
+
+/** Counters kept in the game state (state.stats); story conditions can read them. */
+export const STAT_IDS = [
+  'born',
+  'promoted',
+  'recycled',
+  'assigned',
+  'retired',
+  'battles',
+  'victories',
+  'defeats',
+  'friendlyFire',
+  'primed',
+  'defected',
+  'collapses',
+] as const;
+export type StatId = (typeof STAT_IDS)[number];
+
+/** One condition of a story event or tutorial goal. */
+export type Condition =
+  | { readonly type: 'stat'; readonly stat: StatId; readonly min: number }
+  | { readonly type: 'cleared'; readonly region: string; readonly wave: number }
+  | {
+      readonly type: 'role';
+      readonly role: 'producer' | 'supplier' | 'defender';
+      readonly min: number;
+    }
+  | { readonly type: 'building'; readonly building: string; readonly min: number }
+  | { readonly type: 'memoryCells'; readonly min: number }
+  | { readonly type: 'flag'; readonly flag: string }
+  | { readonly type: 'harmonyBelow'; readonly value: number }
+  | { readonly type: 'harmonyAtLeast'; readonly value: number };
+
+export const SPEAKERS = ['narrator', 'mnemos', 'vela', 'thal'] as const;
+export type Speaker = (typeof SPEAKERS)[number];
+
+/** A scene that fires once, as soon as all its conditions hold; its id then counts as a flag. */
+export interface StoryEventData {
+  readonly id: string;
+  readonly act: number;
+  /** The speaker of each line; the texts are story.<id>.<line number>. */
+  readonly lines: readonly Speaker[];
+  readonly when: readonly Condition[];
+  /** Further flags the event sets. */
+  readonly sets: readonly string[];
+  /** The scene opens by itself instead of waiting in the story bar. */
+  readonly opens: boolean;
+}
+
+export const GOAL_SCREENS = ['hive', 'colony', 'battle'] as const;
+
+/** One step of the tutorial; goals are worked through in order. */
+export interface GoalData {
+  readonly id: string;
+  /** Where the player reaches the goal. */
+  readonly screen: (typeof GOAL_SCREENS)[number];
+  readonly done: readonly Condition[];
+  /** Players this far are past the goal. */
+  readonly skip?: Unlock;
+}
+
+export interface StoryData {
+  readonly events: readonly StoryEventData[];
+  readonly goals: readonly GoalData[];
+}
+
 export interface GameData {
   readonly traits: readonly Trait[];
   readonly breeding: BreedingData;
   readonly colony: ColonyData;
   readonly battle: BattleData;
   readonly pathogens: PathogenData;
+  readonly tolerance: ToleranceData;
+  readonly story: StoryData;
 }
 
 export class DataError extends Error {}
@@ -742,6 +864,7 @@ export function parseBattle(value: Json, traits: readonly Trait[]): BattleData {
       'rewards',
       'memory',
       'priming',
+      'autoBattle',
     ],
     p,
   );
@@ -775,6 +898,15 @@ export function parseBattle(value: Json, traits: readonly Trait[]): BattleData {
   onlyKeys(specials, ['neutralization', 'tagging', 'complement'], `${p}.specials`);
   const priming = obj(o.priming, `${p}.priming`);
   onlyKeys(priming, ['cost', 'offspring', 'flipChance', 'unlock'], `${p}.priming`);
+  const auto = numbers(
+    o.autoBattle,
+    `${p}.autoBattle`,
+    ['minSoma', 'projectionSeconds'],
+    [],
+    positiveNum,
+    ['unlock'],
+  );
+  const autoUnlock = obj(o.autoBattle, `${p}.autoBattle`).unlock;
   return {
     timeLimitSeconds: positiveNum(o.timeLimitSeconds, `${p}.timeLimitSeconds`),
     recoverySeconds: nonNegative(o.recoverySeconds, `${p}.recoverySeconds`),
@@ -816,6 +948,10 @@ export function parseBattle(value: Json, traits: readonly Trait[]): BattleData {
       ...(priming.unlock === undefined
         ? {}
         : { unlock: unlock(priming.unlock, `${p}.priming.unlock`) }),
+    },
+    autoBattle: {
+      ...auto,
+      ...(autoUnlock === undefined ? {} : { unlock: unlock(autoUnlock, `${p}.autoBattle.unlock`) }),
     },
   };
 }
@@ -954,6 +1090,196 @@ export function parsePathogens(
   return { families, regions };
 }
 
+function oneOf<T extends string>(value: Json, options: readonly T[], path: string): T {
+  if (!(options as readonly Json[]).includes(value))
+    fail(path, `one of ${options.join(', ')} expected`);
+  return value as T;
+}
+
+function list(value: Json, path: string): readonly Json[] {
+  if (!Array.isArray(value)) fail(path, 'list expected');
+  return value;
+}
+
+/** Ids of story events, goals and flags. */
+function storyId(value: Json, path: string): string {
+  if (typeof value !== 'string' || !/^[a-z][A-Za-z0-9]*$/.test(value))
+    fail(path, 'camelCase id expected');
+  return value;
+}
+
+function percentage(value: Json, path: string): number {
+  const n = nonNegative(value, path);
+  if (n > 100) fail(path, 'between 0 and 100 expected');
+  return n;
+}
+
+export function parseTolerance(value: Json): ToleranceData {
+  const p = 'tolerance.json';
+  const o = obj(value, p);
+  onlyKeys(o, ['$schema', 'harmony', 'states', 'somaDrainFloor', 'bands', 'collapse'], p);
+  const harmony = numbers(o.harmony, `${p}.harmony`, [
+    'start',
+    'everySeconds',
+    'share',
+    'pairWeight',
+    'friendlyFireLoss',
+  ]);
+  percentage(harmony.start, `${p}.harmony.start`);
+  positiveNum(harmony.everySeconds, `${p}.harmony.everySeconds`);
+  chance(harmony.share, `${p}.harmony.share`);
+  const states = list(o.states, `${p}.states`).map((v, i): HarmonyStateData => {
+    const path = `${p}.states[${i}]`;
+    const n = numbers(
+      v,
+      path,
+      ['from', 'producerFactor', 'breedingFactor', 'somaPerMinuteFactor', 'somaDrainPerMinute'],
+      [],
+      nonNegative,
+      ['id', 'defection'],
+    );
+    positiveNum(n.breedingFactor, `${path}.breedingFactor`);
+    const s = obj(v, path);
+    const defection =
+      s.defection === undefined
+        ? undefined
+        : numbers(s.defection, `${path}.defection`, ['everySeconds', 'belowTolerance']);
+    if (defection) positiveNum(defection.everySeconds, `${path}.defection.everySeconds`);
+    return {
+      id: oneOf(s.id, HARMONY_STATES, `${path}.id`),
+      ...n,
+      ...(defection ? { defection } : {}),
+    };
+  });
+  if (states.length === 0 || states[states.length - 1]!.from !== 0)
+    fail(`${p}.states`, 'the last state must start at 0');
+  if (states.some((s, i) => i > 0 && s.from >= states[i - 1]!.from))
+    fail(`${p}.states`, 'states must go from high to low harmony');
+  const bands = numbers(o.bands, `${p}.bands`, ['medium', 'high', 'trendStep']);
+  if (bands.medium > bands.high) fail(`${p}.bands`, 'medium above high');
+  const collapse = numbers(o.collapse, `${p}.collapse`, [
+    'restSeconds',
+    'somaAfter',
+    'resourceLoss',
+    'harmonyRecovery',
+  ]);
+  positiveNum(collapse.somaAfter, `${p}.collapse.somaAfter`);
+  chance(collapse.resourceLoss, `${p}.collapse.resourceLoss`);
+  chance(collapse.harmonyRecovery, `${p}.collapse.harmonyRecovery`);
+  return {
+    harmony,
+    states,
+    somaDrainFloor: nonNegative(o.somaDrainFloor, `${p}.somaDrainFloor`),
+    bands,
+    collapse,
+  };
+}
+
+/** The properties of each condition type besides `type`. */
+const CONDITION_KEYS: Readonly<Record<Condition['type'], readonly string[]>> = {
+  stat: ['stat', 'min'],
+  cleared: ['region', 'wave'],
+  role: ['role', 'min'],
+  building: ['building', 'min'],
+  memoryCells: ['min'],
+  flag: ['flag'],
+  harmonyBelow: ['value'],
+  harmonyAtLeast: ['value'],
+};
+
+function condition(value: Json, path: string): Condition {
+  const o = obj(value, path);
+  const type = oneOf(o.type, Object.keys(CONDITION_KEYS) as Condition['type'][], `${path}.type`);
+  onlyKeys(o, ['type', ...CONDITION_KEYS[type]], path);
+  const min = () => {
+    const n = wholeNonNegative(o.min, `${path}.min`);
+    if (n < 1) fail(`${path}.min`, 'at least 1 expected');
+    return n;
+  };
+  switch (type) {
+    case 'stat':
+      return { type, stat: oneOf(o.stat, STAT_IDS, `${path}.stat`), min: min() };
+    case 'cleared':
+      return { type, ...unlock({ region: o.region, wave: o.wave }, path) };
+    case 'role':
+      return {
+        type,
+        role: oneOf(o.role, ['producer', 'supplier', 'defender'], `${path}.role`),
+        min: min(),
+      };
+    case 'building':
+      return { type, building: storyId(o.building, `${path}.building`), min: min() };
+    case 'memoryCells':
+      return { type, min: min() };
+    case 'flag':
+      return { type, flag: storyId(o.flag, `${path}.flag`) };
+    case 'harmonyBelow':
+    case 'harmonyAtLeast':
+      return { type, value: percentage(o.value, `${path}.value`) };
+  }
+}
+
+export function parseStory(value: Json): StoryData {
+  const p = 'story.json';
+  const o = obj(value, p);
+  onlyKeys(o, ['$schema', 'events', 'goals'], p);
+  const conditions = (v: Json, path: string) =>
+    list(v, path).map((c, i) => condition(c, `${path}[${i}]`));
+  const events = list(o.events, `${p}.events`).map((v, i): StoryEventData => {
+    const path = `${p}.events[${i}]`;
+    const e = obj(v, path);
+    onlyKeys(e, ['id', 'act', 'lines', 'when', 'sets', 'opens'], path);
+    if (e.opens !== undefined && typeof e.opens !== 'boolean')
+      fail(`${path}.opens`, 'boolean expected');
+    const lines = list(e.lines, `${path}.lines`);
+    if (lines.length === 0) fail(`${path}.lines`, 'at least one line expected');
+    return {
+      id: storyId(e.id, `${path}.id`),
+      act: positiveNum(e.act, `${path}.act`),
+      lines: lines.map((s, n) => oneOf(s, SPEAKERS, `${path}.lines[${n}]`)),
+      when: conditions(e.when, `${path}.when`),
+      sets: list(e.sets ?? [], `${path}.sets`).map((s, n) => storyId(s, `${path}.sets[${n}]`)),
+      opens: e.opens ?? false,
+    };
+  });
+  const goals = list(o.goals, `${p}.goals`).map((v, i): GoalData => {
+    const path = `${p}.goals[${i}]`;
+    const g = obj(v, path);
+    onlyKeys(g, ['id', 'screen', 'done', 'skip'], path);
+    const done = conditions(g.done, `${path}.done`);
+    if (done.length === 0) fail(`${path}.done`, 'at least one condition expected');
+    return {
+      id: storyId(g.id, `${path}.id`),
+      screen: oneOf(g.screen, GOAL_SCREENS, `${path}.screen`),
+      done,
+      ...(g.skip === undefined ? {} : { skip: unlock(g.skip, `${path}.skip`) }),
+    };
+  });
+  for (const [name, ids] of [
+    ['events', events.map((e) => e.id)],
+    ['goals', goals.map((g) => g.id)],
+  ] as const) {
+    if (new Set(ids).size !== ids.length) fail(`${p}.${name}`, 'duplicate id');
+  }
+  return { events, goals };
+}
+
+/** Conditions must name buildings and flags that exist. */
+function checkConditions(data: GameData): void {
+  const flags = new Set(data.story.events.flatMap((e) => [e.id, ...e.sets]));
+  const check = (c: Condition, path: string) => {
+    if (c.type === 'building' && !data.colony.buildings.some((b) => b.id === c.building))
+      fail(`${path}.building`, `unknown building ${c.building}`);
+    if (c.type === 'flag' && !flags.has(c.flag)) fail(`${path}.flag`, `unknown flag ${c.flag}`);
+  };
+  data.story.events.forEach((e, i) =>
+    e.when.forEach((c, n) => check(c, `story.json.events[${i}].when[${n}]`)),
+  );
+  data.story.goals.forEach((g, i) =>
+    g.done.forEach((c, n) => check(c, `story.json.goals[${i}].done[${n}]`)),
+  );
+}
+
 /** Every unlock must name a known region and a wave it has. */
 function checkUnlocks(data: GameData): void {
   const check = (u: Unlock | undefined, path: string) => {
@@ -965,6 +1291,18 @@ function checkUnlocks(data: GameData): void {
   data.colony.buildings.forEach((b, i) => check(b.unlock, `colony.json.buildings[${i}].unlock`));
   data.battle.isotypes.forEach((x, i) => check(x.unlock, `battle.json.isotypes[${i}].unlock`));
   check(data.battle.priming.unlock, 'battle.json.priming.unlock');
+  check(data.battle.autoBattle.unlock, 'battle.json.autoBattle.unlock');
+  data.story.events.forEach((e, i) =>
+    e.when.forEach((c, n) => {
+      if (c.type === 'cleared') check(c, `story.json.events[${i}].when[${n}]`);
+    }),
+  );
+  data.story.goals.forEach((g, i) => {
+    check(g.skip, `story.json.goals[${i}].skip`);
+    g.done.forEach((c, n) => {
+      if (c.type === 'cleared') check(c, `story.json.goals[${i}].done[${n}]`);
+    });
+  });
   data.pathogens.regions.forEach((r, i) => check(r.unlock, `pathogens.json.regions[${i}].unlock`));
 }
 
@@ -974,6 +1312,8 @@ export interface RawGameData {
   readonly colony: Json;
   readonly battle: Json;
   readonly pathogens: Json;
+  readonly tolerance: Json;
+  readonly story: Json;
 }
 
 export function parseGameData(raw: RawGameData): GameData {
@@ -985,7 +1325,10 @@ export function parseGameData(raw: RawGameData): GameData {
     colony: parseColony(raw.colony, traits),
     battle,
     pathogens: parsePathogens(raw.pathogens, traits, battle.traits.profile),
+    tolerance: parseTolerance(raw.tolerance),
+    story: parseStory(raw.story),
   };
   checkUnlocks(data);
+  checkConditions(data);
   return data;
 }

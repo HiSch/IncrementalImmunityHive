@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'preact/hooks';
 
-export const SCREENS = ['hive', 'colony', 'battle', 'options', 'credits'] as const;
+export const SCREENS = ['hive', 'colony', 'battle', 'story', 'options', 'credits'] as const;
 export type Screen = (typeof SCREENS)[number];
 export const DEFAULT_SCREEN: Screen = 'hive';
 
@@ -21,7 +21,11 @@ export function hrefFor(screen: Screen): string {
 export function useScreen(): Screen {
   const [screen, setScreen] = useState<Screen>(() => screenFromHash(window.location.hash));
   useEffect(() => {
-    const onChange = () => setScreen(screenFromHash(window.location.hash));
+    const onChange = () => {
+      setScreen(screenFromHash(window.location.hash));
+      // Every screen starts at its top instead of at the previous screen's scroll position.
+      window.scrollTo(0, 0);
+    };
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);
   }, []);

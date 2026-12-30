@@ -51,6 +51,23 @@ describe('pacing', () => {
     }
   });
 
+  it('brings the first symptoms of low harmony only late in act 1', () => {
+    const { seen } = playFor(4, 2, 'balanced');
+    const early = seen.filter((s) => s.seconds <= 90 * 60);
+    expect(Math.min(...early.map((s) => s.harmony))).toBeGreaterThan(60);
+    expect(Math.max(...seen.map((s) => s.collapses))).toBe(0);
+  });
+
+  it('lets a player who heeds the Screening Station avoid friendly fire', () => {
+    // Reckless play drives tolerance to 0 after about 4 hours; the bands are the way out.
+    const careful = playFor(2, 4, 'careful').end;
+    const reckless = playFor(2, 4, 'balanced').end;
+    expect(careful.pairTOL).toBeGreaterThan(35);
+    expect(reckless.pairTOL).toBeLessThan(20);
+    expect(careful.friendlyFire).toBeLessThan(reckless.friendlyFire / 10);
+    expect(careful.defected).toBe(0);
+  });
+
   it('gives amino acids something to buy instead of piling up', () => {
     // M3 balancing: AA piled up after about 2 hours. Here the stock stays
     // within a few upgrades' worth at every look after the first hour.

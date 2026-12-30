@@ -6,6 +6,7 @@
 import type { GameData } from './data';
 import { express, inherit } from './genetics';
 import type { Rng } from './rng';
+import { harmonyState } from './tolerance';
 import { cellId, type Antibody, type GameState, type Lineage } from './state';
 
 export function traitsOf(cell: Antibody, data: GameData) {
@@ -14,7 +15,7 @@ export function traitsOf(cell: Antibody, data: GameData) {
 
 /**
  * Breeding interval in seconds: base × (ref / (ref + mean speed trait of the pair))^exponent,
- * never below the minimum.
+ * never below the minimum. A harmony crisis slows it down.
  */
 export function breedingSeconds(state: GameState, data: GameData): number {
   const { trait, baseSeconds, proReference, exponent, minSeconds } = data.breeding.interval;
@@ -22,7 +23,7 @@ export function breedingSeconds(state: GameState, data: GameData): number {
   const t = traitsOf(state.breeding.pair.T, data)[trait] as number;
   const mean = (b + t) / 2;
   const speed = (proReference / (proReference + Math.max(0, mean))) ** exponent;
-  return Math.max(minSeconds, baseSeconds * speed);
+  return Math.max(minSeconds, baseSeconds * speed) / harmonyState(state, data).breedingFactor;
 }
 
 export function breedingTicks(state: GameState, data: GameData): number {

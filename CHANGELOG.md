@@ -7,6 +7,38 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 Each entry states whether the version contains a save-game migration.
 
+## 0.5.0 – Story act 1 (unreleased)
+
+Save-game migration from version 3 to 4: the story starts with nothing read,
+harmony starts at 80, the Screening Station is not built and auto-battle is
+off. Scenes and goals an older game is already past are filled in at once and
+can be read or skipped.
+
+- Story events: `data/story.json` lists scenes with conditions (counters,
+  waves, cells in a role, chambers, flags, harmony). Each fires once, sets
+  flags and joins the story log. Act 1, "The Cold", has 22 scenes from the
+  first fever to the fall of the Sniffle Strain.
+- Tutorial: 13 goals lead through breeding, colony and battle. A bar under the
+  title always shows a new scene or the current goal; a tap opens what to do
+  and how. The prologue opens by itself in a new game.
+- New Story tab: Mara's condition, the current goal, reached goals and every
+  scene read so far.
+- Hidden harmony (`data/tolerance.json`): it follows the self-tolerance of the
+  colony, Vela and Thal counting three times. Below 60 producers make 10 %
+  less and Mara recovers at half speed; below 40 Soma Integrity drains and
+  every 5 minutes the least tolerant cell leaves; below 20 breeding also takes
+  twice as long. Only the symptoms are shown.
+- At Soma Integrity 0 Mara collapses: the squad rests for 10 minutes and half
+  of the amino acids and cytokines are lost. Cells, chambers and wave progress
+  stay. Only battles can cause it, never time away.
+- Screening Station (after the Airways boss): shows the self-tolerance of
+  every cell as low, medium or high, with an arrow when an offspring is more or
+  less tolerant than its parent.
+- Auto-battle (after the Airways boss): repeats a cleared wave, also while
+  the game is closed. It stops after a lost battle and waits while Soma
+  Integrity is below 25. The away report counts the battles won.
+- Changing the tab starts at the top of the new screen.
+
 ## 0.4.1 – Cell tables (unreleased)
 
 No save-game migration.

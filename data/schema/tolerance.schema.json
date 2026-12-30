@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hidden tolerance: harmony, its states and the collapse",
+  "type": "object",
+  "required": ["harmony", "states", "somaDrainFloor", "bands", "collapse"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "harmony": {
+      "type": "object",
+      "description": "Every everySeconds harmony moves by `share` of its distance to the mean self-tolerance of the colony; Vela and Thal count pairWeight times.",
+      "required": ["start", "everySeconds", "share", "pairWeight", "friendlyFireLoss"],
+      "properties": {
+        "start": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "everySeconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "pairWeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "friendlyFireLoss": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "description": "From high to low harmony; the last one starts at 0.",
+      "items": {
+        "type": "object",
+        "description": "A state holds while harmony is at least `from`.",
+        "required": [
+          "id",
+          "from",
+          "producerFactor",
+          "breedingFactor",
+          "somaPerMinuteFactor",
+          "somaDrainPerMinute"
+        ],
+        "properties": {
+          "id": {
+            "enum": ["balanced", "inflamed", "flare", "crisis"]
+          },
+          "from": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "producerFactor": {
+            "type": "number",
+            "minimum": 0
+          },
+          "breedingFactor": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "somaPerMinuteFactor": {
+            "type": "number",
+            "minimum": 0
+          },
+          "somaDrainPerMinute": {
+            "type": "number",
+            "minimum": 0
+          },
+          "defection": {
+            "type": "object",
+            "description": "Every everySeconds the cell with the lowest self-tolerance below belowTolerance leaves the colony.",
+            "required": ["everySeconds", "belowTolerance"],
+            "properties": {
+              "everySeconds": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "belowTolerance": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "somaDrainFloor": {
+      "type": "number",
+      "minimum": 0,
+      "description": "The drain alone never pushes Soma Integrity below this value."
+    },
+    "bands": {
+      "type": "object",
+      "description": "What the Screening Station shows: below medium is low, from high on is high.",
+      "required": ["medium", "high", "trendStep"],
+      "properties": {
+        "medium": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "high": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "trendStep": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Smallest difference to the parent that shows as an arrow."
+        }
+      },
+      "additionalProperties": false
+    },
+    "collapse": {
+      "type": "object",
+      "description": "Soma Integrity 0: the squad rests, part of the resources is lost, harmony recovers part of the way to its start value.",
+      "required": ["restSeconds", "somaAfter", "resourceLoss", "harmonyRecovery"],
+      "properties": {
+        "restSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "somaAfter": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "resourceLoss": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "harmonyRecovery": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

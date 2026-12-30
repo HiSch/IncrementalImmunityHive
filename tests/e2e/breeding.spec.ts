@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, test } from '@playwright/test';
-import { actionsOf, chamber, ONE_OFFSPRING_MS, openGame } from './helpers';
+import { actionsOf, chamber, dismissPrologue, ONE_OFFSPRING_MS, openGame } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await openGame(page);
@@ -90,6 +90,9 @@ test('exports and imports the game as text', async ({ page }) => {
   await page.getByRole('button', { name: 'Start a new game' }).click();
   await page.getByRole('button', { name: 'Yes, delete my game' }).click();
   await expect(page.getByTestId('reset-message')).toHaveText('A new game has started.');
+  // The new game begins with the prologue again.
+  await page.clock.runFor(200);
+  await dismissPrologue(page);
 
   await page.getByLabel('Export text to import').fill('hello');
   await page.getByRole('button', { name: 'Import' }).click();

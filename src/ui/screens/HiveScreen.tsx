@@ -13,6 +13,7 @@ import { isUnlocked } from '../../core/battle';
 import { freeSlots } from '../../core/colony';
 import type { GameData } from '../../core/data';
 import { LINEAGES, ROLES, type Antibody, type Role } from '../../core/state';
+import { isScreened, toleranceBand } from '../../core/tolerance';
 import { CellTable, type CellRow, type ExtraColumn } from '../CellTable';
 import { bestPicks, compareCells, formatScore, type Comparison } from '../compare';
 import { formatDuration, formatValue } from '../format';
@@ -82,6 +83,7 @@ export function HiveScreen() {
       <p class="muted small">{chamber.length === 0 ? t('hive.chamberEmpty') : t('hive.legend')}</p>
       <CellTable
         data={data}
+        screened={isScreened(state, data)}
         caption={t('hive.tableCaption')}
         testId="chamber"
         columns={[verdictColumn]}
@@ -198,6 +200,11 @@ function OffspringActions({
           </span>
         )}
       </p>
+      {isScreened(state, data) && toleranceBand(cell, data) === 'low' && (
+        <p class="warning small" data-testid="low-tolerance">
+          {t('hive.lowTolerance')}
+        </p>
+      )}
       <div class="actions">
         <button
           type="button"
@@ -320,6 +327,7 @@ function ArchiveSection({ game }: { readonly game: GameController }) {
       ) : (
         <CellTable
           data={data}
+          screened={isScreened(state, data)}
           caption={t('archive.tableCaption')}
           testId="archive"
           columns={[
