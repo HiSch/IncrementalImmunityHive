@@ -14,7 +14,7 @@ The game is an original work. Only the general gameplay principle (breeding,
 trait inheritance, colony, combat) is inspired by other incremental games; all
 names, texts, values, formulas and graphics are created for this project.
 
-**Status:** version 0.5 (story act 1). Vela and Thal breed offspring
+**Status:** version 1.0, the first public release, with act 1 of the story. Vela and Thal breed offspring
 with inherited and mutating traits; the player promotes the best into the
 breeding pair, assigns others to colony roles (producers, suppliers,
 defenders) and recycles the rest. Colony cells age and retire, chambers add
@@ -28,7 +28,7 @@ by step, and a hidden harmony punishes breeding for power alone.
 
 ## Playing
 
-Once a release is tagged, the game is published on GitHub Pages:
+The current release runs on GitHub Pages:
 https://hisch.github.io/IncrementalImmunityHive/
 
 ## Development
@@ -62,6 +62,7 @@ Project layout:
 | `assets/`          | own icons                                                               |
 | `build/`           | Vite plugins (service worker, release files)                            |
 | `scripts/`         | license gate and notice generator                                       |
+| `docs/`            | balancing targets, release notes                                        |
 | `sim/`             | balancing simulation with scripted players                              |
 | `tests/`           | unit (`tests/unit`) and end-to-end (`tests/e2e`) tests                  |
 
@@ -70,7 +71,7 @@ comments and documentation are written in English.
 
 ## Releases
 
-Push a tag `v0.M.x` (e.g. `v0.1.0`). The deploy workflow builds the game and
+Push a tag `vX.Y.Z` (e.g. `v1.0.0`). The deploy workflow builds the game and
 publishes it to GitHub Pages. In the repository settings, Pages must use
 **GitHub Actions** as its source.
 

@@ -80,7 +80,11 @@ export function HiveScreen() {
           capacity: chamberCapacity(state, data),
         })}
       </h3>
-      <p class="muted small">{chamber.length === 0 ? t('hive.chamberEmpty') : t('hive.legend')}</p>
+      <p class="muted small">
+        {chamber.length > 0
+          ? t('hive.legend')
+          : t(state.stats.born > 0 ? 'hive.chamberWaiting' : 'hive.chamberEmpty')}
+      </p>
       <CellTable
         data={data}
         screened={isScreened(state, data)}
@@ -227,22 +231,24 @@ function OffspringActions({
           const free = freeSlots(state, data, role);
           const roleName = t(`role.${role}.name`);
           const trait = roleTrait(role, data);
+          const text = t('hive.assign', { role: roleName, free });
+          const uses = t('hive.assignUses', {
+            trait: t(`trait.${trait}.short`),
+            value: formatValue(traits[trait] as number),
+          });
           return (
             <button
               key={role}
               type="button"
               class="button"
               disabled={free <= 0}
-              aria-label={t('hive.assignLabel', { id: cell.id, role: roleName, free })}
+              aria-label={`${text} · ${uses}, ${t('hive.assignLabel', { id: cell.id, role: roleName })}`}
               onClick={() => game.dispatch({ type: 'assign', cellId: cell.id, role })}
             >
-              {t('hive.assign', { role: roleName, free })}
+              {text}
               <span class="small muted-inline">
                 {' · '}
-                {t('hive.assignUses', {
-                  trait: t(`trait.${trait}.short`),
-                  value: formatValue(traits[trait] as number),
-                })}
+                {uses}
               </span>
             </button>
           );

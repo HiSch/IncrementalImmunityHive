@@ -96,8 +96,8 @@
       "unit": "",
       "mutation": {
         "shift": {
-          "chance": 0.06,
-          "add": [-4, 4]
+          "chance": 0.2,
+          "add": [-6, 6]
         }
       },
       "mutationCost": false

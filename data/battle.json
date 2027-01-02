@@ -89,7 +89,7 @@
   },
   "friendlyFire": {
     "threshold": 40,
-    "divisor": 200,
+    "divisor": 100,
     "somaLoss": 0.2
   },
   "exhaustionLifespanLoss": 0.1,

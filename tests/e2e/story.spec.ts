@@ -67,7 +67,7 @@ test('guides a new player through breeding, colony and battle', async ({ page })
   await page.clock.runFor(55_000);
   await bar(page).click();
   await dialog(page).getByRole('link', { name: 'Go to Colony' }).click();
-  await page.getByRole('button', { name: /^Upgrade Nutrient Ducts/ }).click();
+  await page.getByRole('button', { name: /^Upgrade: .*, Nutrient Ducts/ }).click();
   await page.clock.runFor(200);
 
   await expect(bar(page)).toContainText('Goal: Assign three defenders (0/3)');

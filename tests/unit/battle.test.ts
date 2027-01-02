@@ -94,7 +94,10 @@ describe('battle simulation', () => {
 
   it('lets parasite armour stop weak hits', () => {
     const weak = simulateBattle(input('gut', 1, squad(12, { affinity: 20 })), DATA);
-    const strong = simulateBattle(input('gut', 1, squad(12, { affinity: 200 })), DATA);
+    const strong = simulateBattle(
+      input('gut', 1, squad(12, { affinity: 200, stability: 60 })),
+      DATA,
+    );
     expect(weak.outcome).not.toBe('victory');
     expect(strong.outcome).toBe('victory');
     const hits = weak.events.filter((e) => e.kind === 'hit');
@@ -142,10 +145,10 @@ describe('battle simulation', () => {
     expect(r.events.some((e) => e.kind === 'neutralize')).toBe(true);
   });
 
-  it('only fires on the body below tolerance 40: (40 − TOL) / 200', () => {
+  it('only fires on the body below tolerance 40: (40 − TOL) / 100', () => {
     expect(friendlyFireChance(78, DATA)).toBe(0);
     expect(friendlyFireChance(40, DATA)).toBe(0);
-    expect(friendlyFireChance(20, DATA)).toBeCloseTo(0.1);
+    expect(friendlyFireChance(20, DATA)).toBeCloseTo(0.2);
     const calm = simulateBattle(input('airways', 5, squad(4)), DATA);
     const reckless = simulateBattle(input('airways', 5, squad(4, { tolerance: 0 }), 7), DATA);
     expect(calm.friendlyHits).toBe(0);

@@ -7,6 +7,31 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 Each entry states whether the version contains a save-game migration.
 
+## 1.0.0 – First public release (unreleased)
+
+No save-game migration. Existing games keep their progress; the new values
+apply to the next offspring and the next battle.
+
+- Balancing: careful breeding now pays off. Self-tolerance varies more from
+  parent to child (20 % chance per allele, up to ±6; was 6 % and ±4), so a
+  player who picks tolerant offspring can lead a line out of the low band
+  in under an hour instead of several. Friendly fire is twice as likely (20 % per
+  attack at self-tolerance 20, was 10 %).
+- Lungs: later waves and the boss are stronger, so the region lasts. Gut:
+  more and tougher parasites whose armour grows faster per wave. It is still
+  the least tuned region.
+- Target pacing and the simulated times are documented in `docs/balancing.md`.
+- Accessibility: with large text the resources and the tab bar wrap instead of
+  leaving the screen, and the header scrolls away; exhausted units in the
+  battle log keep enough contrast; input fields have a clearer border; wide
+  tables can be scrolled with the keyboard; screen readers announce new
+  scenes, read "unknown" for hidden self-tolerance and hear the same words
+  that buttons show.
+- An empty Selection Chamber no longer claims that the very first offspring is
+  on its way.
+- License audit: no new third-party material; Preact stays the only shipped
+  library. Development tools updated for a security advisory (minimatch).
+
 ## 0.5.0 – Story act 1 (unreleased)
 
 Save-game migration from version 3 to 4: the story starts with nothing read,
@@ -39,7 +64,7 @@ can be read or skipped.
   Integrity is below 25. The away report counts the battles won.
 - Changing the tab starts at the top of the new screen.
 
-## 0.4.1 – Cell tables (unreleased)
+## 0.4.1 – Cell tables (released as v0.4.2 on 2026-12-27)
 
 No save-game migration.
 
@@ -59,7 +84,7 @@ No save-game migration.
 - On narrow screens the table scrolls sideways and the cell column stays in
   view; on desktop all columns fit.
 
-## 0.4.0 – Battle (unreleased)
+## 0.4.0 – Battle (2026-12-15)
 
 Save-game migration from version 2 to 3: every cell gets the combat genes
 NEU, TAG and CMP (the breeding pair the founders' alleles 1/0 and 0/1, all
@@ -104,7 +129,7 @@ Balancing (checked with `npm run sim` and `tests/unit/balance.test.ts`):
   above 40 for about 2 hours and reaches 0 only after about 4 hours of
   Proliferation-heavy selection.
 
-## 0.3.1 – Clearer Hive screen (unreleased)
+## 0.3.1 – Clearer Hive screen (2026-12-14)
 
 No save-game migration.
 
@@ -124,7 +149,7 @@ No save-game migration.
 - The Hive screen subscribes to the game once instead of once per card, so it
   renders less often.
 
-## 0.3.0 – Colony and economy (unreleased)
+## 0.3.0 – Colony and economy (2026-12-14)
 
 - Colony roles: producers make amino acids (Proliferation), suppliers turn
   5 AA into 1 cytokine (Stability), defenders wait for the battles of 0.4.
@@ -149,7 +174,7 @@ No save-game migration.
 - Save-game migration: yes, version 1 → 2 (adds cytokines, the colony, the
   Archive and two counters; existing games keep everything).
 
-## 0.2.0 – Breeding prototype (unreleased)
+## 0.2.0 – Breeding prototype (2026-12-10)
 
 - Deterministic game core: fixed 10 ticks per second, commands, own seeded
   random number generator (xoshiro128\*\*).
@@ -167,7 +192,7 @@ No save-game migration.
 - Credits screen states that large parts of the game were written by AI.
 - Save-game migration: none (first save format, version 1).
 
-## 0.1.0 – Foundation (unreleased)
+## 0.1.0 – Foundation (2026-12-10)
 
 - App shell: mobile-first layout, tab navigation, installable PWA, offline mode.
 - Credits screen with author attribution, source link, licenses and third-party list.

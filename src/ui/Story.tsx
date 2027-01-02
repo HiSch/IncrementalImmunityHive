@@ -110,6 +110,9 @@ export function StoryBar() {
         </span>
         <span aria-hidden="true">›</span>
       </button>
+      <span class="sr-only" role="status">
+        {unread && !open ? t('story.barScene', { title: t(`story.${unread.id}.title`) }) : ''}
+      </span>
       <dialog
         ref={dialog}
         class="story-dialog"

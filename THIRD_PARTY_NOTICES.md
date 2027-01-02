@@ -89,12 +89,13 @@ listed for transparency; each use is also marked in the source file.
 
 These tools are used to build and test the game. They are not part of the
 delivered game and are listed for transparency only. Their exact versions and
-licenses are recorded in `package-lock.json`.
+licenses, and those of the packages they depend on, are recorded in
+`package-lock.json` (MIT, ISC, BSD, Apache-2.0, BlueOak-1.0.0 and MPL-2.0).
 
 | Tool | License |
 | --- | --- |
 | TypeScript | Apache-2.0 |
-| Vite | MIT |
+| Vite (with Rolldown, MIT, and Lightning CSS, MPL-2.0) | MIT |
 | Vitest | MIT |
 | Playwright | Apache-2.0 |
 | ESLint, typescript-eslint, eslint-config-prettier | MIT |

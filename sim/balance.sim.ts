@@ -16,8 +16,8 @@ const HOURS = Number(process.env.SIM_HOURS ?? 4);
 const SEEDS = Number(process.env.SIM_SEEDS ?? 5);
 const CHECKPOINTS_MIN = [5, 15, 30, 60, 90, 120, 180, 240, 360, 480].filter((m) => m <= HOURS * 60);
 const AFF_MARKS = [15, 20, 30, 50, 100];
-/** Waves cleared over all regions (Airways has 15, its boss is wave 15). */
-const WAVE_MARKS = [1, 5, 10, 15, 20];
+/** Waves cleared over all regions; the bosses are 15 (Airways), 40 (Lungs) and 70 (Gut). */
+const WAVE_MARKS = [1, 5, 10, 15, 20, 30, 40, 55, 70];
 
 function minutes(seconds: number | undefined): string {
   return seconds === undefined ? '–' : `${Math.round(seconds / 60)}`;

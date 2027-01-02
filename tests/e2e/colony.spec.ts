@@ -22,15 +22,13 @@ test('assigns offspring as producers and upgrades the Nutrient Ducts', async ({ 
   await expect(page.getByTestId('role-producer').getByTestId('member')).toHaveCount(2);
   await expect(page.getByTestId('colony-rates')).toContainText('AA');
 
-  const upgrade = page.getByRole('button', { name: /^Upgrade Nutrient Ducts for 20 AA/ });
+  const upgrade = page.getByRole('button', { name: /^Upgrade: 20 AA, Nutrient Ducts/ });
   await expect(upgrade).toBeDisabled();
   await page.clock.runFor(50_000);
   await expect(upgrade).toBeEnabled();
   await upgrade.click();
   await expect(page.getByRole('heading', { name: 'Producers (2/3)' })).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: /^Upgrade Nutrient Ducts for 29 AA/ }),
-  ).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Upgrade: 29 AA, Nutrient Ducts/ })).toBeVisible();
 
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
